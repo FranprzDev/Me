@@ -42,6 +42,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly" as const,
       priority: 0.5,
     },
+    {
+      url: `${SITE_URL}/notes`,
+      changeFrequency: "monthly" as const,
+      priority: 0.5,
+    },
     ...cvEntries(SITE_URL),
   ];
 }
