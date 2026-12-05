@@ -55,7 +55,7 @@ assert.equal(init.serverInfo.name, "francisco-perez-portfolio");
 
 const { tools } = await rpc("tools/list", {});
 const names = tools.map((tool) => tool.name).sort();
-assert.deepEqual(names, ["get_contact", "get_cv", "get_experience", "get_profile", "get_project", "list_cv_versions", "list_projects"]);
+assert.deepEqual(names, ["get_contact", "get_cv", "get_experience", "get_profile", "get_project", "list_cv_versions", "list_note_subjects", "list_projects", "search_notes"]);
 assert.ok(tools.every((tool) => tool.annotations?.readOnlyHint === true), "Every tool is read-only");
 
 const hackathons = await rpc("tools/call", { name: "get_project", arguments: { slug: "hackathons", language: "es" } });
@@ -178,6 +178,14 @@ for (const args of [{ slug: "not-a-world" }, {}]) {
 }
 const unknownTool = await rpc("tools/call", { name: "not_a_tool", arguments: {} });
 assert.equal(unknownTool.isError, true, "Unknown tools answer an error result");
+
+const noteSubjects = await callJson("list_note_subjects", {});
+assert.ok(noteSubjects.subjects.length >= 13, "list_note_subjects lists every FranNotes subject");
+const noteHits = await callJson("search_notes", { query: "subnetting" });
+assert.ok(noteHits.results.length >= 1, "search_notes finds the subnetting note by content");
+assert.ok(noteHits.results[0].url.includes("apuntes-cli"), "search_notes results link to GitHub");
+const noHits = await callJson("search_notes", { query: "xyznotawordxyz" });
+assert.equal(noHits.results.length, 0, "search_notes answers empty for a nonsense query");
 
 const browserOrigin = "https://inspector.example";
 const preflight = await fetch(`${baseUrl}/api/mcp`, {

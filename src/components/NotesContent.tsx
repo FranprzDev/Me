@@ -7,6 +7,8 @@ import { useI18n } from "@/lib/i18n";
 import type { Lang } from "@/data/cv";
 import { NOTE_SUBJECTS, NOTES_REPO_URL, NOTES_TOTAL } from "@/data/notes";
 import type { NoteLink } from "@/data/notes";
+import { CANONICAL_SITE_URL } from "@/lib/site";
+import { MCP_ENDPOINT_PATH } from "@/lib/mcp/tools";
 
 const COPY = {
   eyebrow: { es: "FRANNOTES · UTN FRT", en: "FRANNOTES · UTN FRT" },
@@ -39,6 +41,28 @@ const COPY = {
     en: "No note matches the search.",
   },
   repo: { es: "Repositorio completo en GitHub", en: "Full repository on GitHub" },
+  ai_title: {
+    es: "Buscá estas notas desde tu IA",
+    en: "Search these notes from your AI",
+  },
+  ai_lede: {
+    es: "Este sitio expone un MCP público y de solo lectura que busca en el contenido de las 180 notas. Conectá Claude, Codex u otro cliente MCP al endpoint: no hay nada que instalar.",
+    en: "This site exposes a public, read-only MCP that searches the full content of all 180 notes. Point Claude, Codex or any MCP client at the endpoint: nothing to install.",
+  },
+  ai_endpoint: { es: "Endpoint MCP", en: "MCP endpoint" },
+  ai_claude: { es: "Claude Code", en: "Claude Code" },
+  ai_codex: { es: "Codex (~/.codex/config.toml)", en: "Codex (~/.codex/config.toml)" },
+  ai_json: { es: "Cualquier cliente MCP (JSON)", en: "Any MCP client (JSON)" },
+  ai_local: {
+    es: "Local, con apuntes-cli (opcional)",
+    en: "Local, with apuntes-cli (optional)",
+  },
+  ai_local_note: {
+    es: "La CLI local indexa todo en SQLite y agrega embeddings opcionales con Ollama. Configuración completa en el README.",
+    en: "The local CLI indexes everything in SQLite and adds optional Ollama embeddings. Full setup in the README.",
+  },
+  copy: { es: "Copiar", en: "Copy" },
+  copied: { es: "Copiado", en: "Copied" },
 } satisfies Record<string, Record<Lang, string>>;
 
 /** Accent-insensitive, case-insensitive match so "calculo" finds "Cálculo". */
@@ -113,6 +137,66 @@ function buildSnippet(entry: NotesIndexEntry, tokens: string[]): string | null {
 interface NoteMatch {
   note: NoteLink;
   snippet: string | null;
+}
+
+const MCP_URL = `${CANONICAL_SITE_URL}${MCP_ENDPOINT_PATH}`;
+
+/** One-click clipboard copy with a short confirmation. */
+function CopyButton({
+  text,
+  label,
+  copiedLabel,
+}: {
+  text: string;
+  label: string;
+  copiedLabel: string;
+}) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <button
+      type="button"
+      className="notes-copy"
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(text);
+          setCopied(true);
+          setTimeout(() => setCopied(false), 1600);
+        } catch {
+          // Clipboard unavailable (permissions): the code block stays selectable.
+        }
+      }}
+    >
+      {copied ? copiedLabel : label}
+    </button>
+  );
+}
+
+/** One copyable config card in the "search from your AI" section. */
+function AiConfigCard({
+  title,
+  code,
+  note,
+  copyLabel,
+  copiedLabel,
+}: {
+  title: string;
+  code: string;
+  note?: string;
+  copyLabel: string;
+  copiedLabel: string;
+}) {
+  return (
+    <div className="notes-ai-card">
+      <div className="notes-ai-card-head">
+        <h3>{title}</h3>
+        <CopyButton text={code} label={copyLabel} copiedLabel={copiedLabel} />
+      </div>
+      <pre>
+        <code>{code}</code>
+      </pre>
+      {note ? <p className="notes-ai-note">{note}</p> : null}
+    </div>
+  );
 }
 
 export function NotesContent() {
@@ -340,6 +424,49 @@ export function NotesContent() {
           </a>
         </p>
       </div>
+
+      <section className="notes-ai" aria-labelledby="notes-ai-title">
+        <h2 id="notes-ai-title" className="notes-ai-title">
+          {tl(COPY.ai_title)}
+        </h2>
+        <p className="notes-ai-lede">{tl(COPY.ai_lede)}</p>
+        <p className="notes-ai-endpoint">
+          <span className="notes-ai-endpoint-label">{tl(COPY.ai_endpoint)}</span>{" "}
+          <code>{MCP_URL}</code>{" "}
+          <CopyButton
+            text={MCP_URL}
+            label={tl(COPY.copy)}
+            copiedLabel={tl(COPY.copied)}
+          />
+        </p>
+        <div className="notes-ai-grid">
+          <AiConfigCard
+            title={tl(COPY.ai_claude)}
+            code={`claude mcp add --transport http frannotes ${MCP_URL}`}
+            copyLabel={tl(COPY.copy)}
+            copiedLabel={tl(COPY.copied)}
+          />
+          <AiConfigCard
+            title={tl(COPY.ai_codex)}
+            code={`[mcp_servers.frannotes]\nurl = "${MCP_URL}"`}
+            copyLabel={tl(COPY.copy)}
+            copiedLabel={tl(COPY.copied)}
+          />
+          <AiConfigCard
+            title={tl(COPY.ai_json)}
+            code={`{\n  "mcpServers": {\n    "frannotes": {\n      "url": "${MCP_URL}"\n    }\n  }\n}`}
+            copyLabel={tl(COPY.copy)}
+            copiedLabel={tl(COPY.copied)}
+          />
+          <AiConfigCard
+            title={tl(COPY.ai_local)}
+            code={`git clone https://github.com/FranprzDev/apuntes-cli.git\ncd apuntes-cli\ngo build -o apuntes ./cmd/apuntes\n./apuntes init && ./apuntes ingest\n./apuntes --root "$(pwd)" mcp install --agent claude`}
+            note={tl(COPY.ai_local_note)}
+            copyLabel={tl(COPY.copy)}
+            copiedLabel={tl(COPY.copied)}
+          />
+        </div>
+      </section>
     </main>
   );
 }
