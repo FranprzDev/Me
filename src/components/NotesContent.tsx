@@ -35,7 +35,16 @@ function normalize(value: string): string {
 export function NotesContent() {
   const { t, tl } = useI18n();
   const [query, setQuery] = useState("");
+  const [open, setOpen] = useState<ReadonlySet<string>>(() => new Set());
   const q = normalize(query.trim());
+
+  const toggleSubject = (name: string) =>
+    setOpen((prev) => {
+      const next = new Set(prev);
+      if (next.has(name)) next.delete(name);
+      else next.add(name);
+      return next;
+    });
 
   const filtered = useMemo(() => {
     if (!q) return NOTE_SUBJECTS;
@@ -89,37 +98,66 @@ export function NotesContent() {
         {filtered.length === 0 ? (
           <p className="notes-empty">{tl(COPY.empty)}</p>
         ) : null}
-        {filtered.map((subject, index) => (
-          <section
-            key={subject.name}
-            className="notes-subject"
-            aria-labelledby={`notes-subject-${index}`}
-          >
-            <h2 id={`notes-subject-${index}`}>
-              {subject.name}{" "}
-              <span className="notes-badge">
-                {subject.topics.reduce((acc, topic) => acc + topic.notes.length, 0)}
-              </span>
-            </h2>
-            {subject.topics.map((topic) => (
-              <div key={topic.name ?? "root"} className="notes-topic">
-                {topic.name ? <h3>{topic.name}</h3> : null}
-                <ul>
-                  {topic.notes.map((note) => (
-                    <li key={note.url}>
-                      <a href={note.url} target="_blank" rel="noreferrer">
-                        {note.title}
-                        <span aria-hidden="true" className="notes-ext">
-                          ↗
-                        </span>
-                      </a>
-                    </li>
+        {filtered.map((subject, index) => {
+          // The search opens every subject with a match so results stay visible.
+          const isOpen = q.length > 0 || open.has(subject.name);
+          const headId = `notes-subject-${index}`;
+          const panelId = `notes-subject-panel-${index}`;
+          return (
+            <section
+              key={subject.name}
+              className={`notes-subject ${isOpen ? "is-open" : ""}`}
+              aria-labelledby={headId}
+            >
+              <h2>
+                <button
+                  type="button"
+                  id={headId}
+                  className="notes-subject-head"
+                  aria-expanded={isOpen}
+                  aria-controls={panelId}
+                  onClick={() => toggleSubject(subject.name)}
+                >
+                  <span className="notes-subject-name">
+                    {subject.name}{" "}
+                    <span className="notes-badge">
+                      {subject.topics.reduce((acc, topic) => acc + topic.notes.length, 0)}
+                    </span>
+                  </span>
+                  <span className="notes-subject-icon" aria-hidden="true">
+                    +
+                  </span>
+                </button>
+              </h2>
+              <div
+                id={panelId}
+                className="notes-subject-panel"
+                role="region"
+                aria-labelledby={headId}
+              >
+                <div className="notes-subject-panel-inner">
+                  {subject.topics.map((topic) => (
+                    <div key={topic.name ?? "root"} className="notes-topic">
+                      {topic.name ? <h3>{topic.name}</h3> : null}
+                      <ul>
+                        {topic.notes.map((note) => (
+                          <li key={note.url}>
+                            <a href={note.url} target="_blank" rel="noreferrer">
+                              {note.title}
+                              <span aria-hidden="true" className="notes-ext">
+                                ↗
+                              </span>
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                   ))}
-                </ul>
+                </div>
               </div>
-            ))}
-          </section>
-        ))}
+            </section>
+          );
+        })}
         <p className="notes-repo">
           <a href={NOTES_REPO_URL} target="_blank" rel="noreferrer">
             {tl(COPY.repo)} ↗
