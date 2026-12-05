@@ -67,7 +67,7 @@ export function NotesContent() {
 
   return (
     <main id="main-content" tabIndex={-1} className="content-layer notes-page">
-      <header className="wrap notes-hero">
+      <header className="notes-hero">
         <Link href="/" className="story-back">
           <span>{t("proj_back")}</span>
         </Link>
@@ -94,7 +94,7 @@ export function NotesContent() {
         </p>
       </header>
 
-      <div className="wrap notes-subjects">
+      <div className="notes-subjects">
         {filtered.length === 0 ? (
           <p className="notes-empty">{tl(COPY.empty)}</p>
         ) : null}
