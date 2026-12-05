@@ -17,12 +17,12 @@ export interface NoteSubject {
 }
 
 export const NOTES_REPO_URL = "https://github.com/FranprzDev/apuntes-cli";
-export const NOTES_TOTAL = 180;
+export const NOTES_TOTAL = 179;
 
 export const NOTE_SUBJECTS: NoteSubject[] = [
   {
     "name": "Adm de Recursos",
-    "count": 7,
+    "count": 6,
     "topics": [
       {
         "name": null,
@@ -30,15 +30,6 @@ export const NOTE_SUBJECTS: NoteSubject[] = [
           {
             "title": "Calidad --- Todo (creo)",
             "url": "https://github.com/FranprzDev/apuntes-cli/blob/main/materiales/Adm%20de%20Recursos/Calidad%20---%20Todo%20%28creo%29.md"
-          }
-        ]
-      },
-      {
-        "name": "Fisica II",
-        "notes": [
-          {
-            "title": "Examen Final 17",
-            "url": "https://github.com/FranprzDev/apuntes-cli/blob/main/materiales/Adm%20de%20Recursos/Fisica%20II/Examen%20Final%2017.md"
           }
         ]
       },
@@ -253,7 +244,7 @@ export const NOTE_SUBJECTS: NoteSubject[] = [
   },
   {
     "name": "Apuntes de Programación",
-    "count": 32,
+    "count": 33,
     "topics": [
       {
         "name": null,
@@ -316,6 +307,10 @@ export const NOTE_SUBJECTS: NoteSubject[] = [
           {
             "title": "Comandos de Git",
             "url": "https://github.com/FranprzDev/apuntes-cli/blob/main/materiales/Apuntes%20de%20Programaci%C3%B3n/Github/Comandos%20de%20Git.md"
+          },
+          {
+            "title": "Rebase",
+            "url": "https://github.com/FranprzDev/apuntes-cli/blob/main/materiales/Apuntes%20de%20Programaci%C3%B3n/Github/Rebase.md"
           }
         ]
       },
@@ -695,6 +690,21 @@ export const NOTE_SUBJECTS: NoteSubject[] = [
     ]
   },
   {
+    "name": "Fisica II",
+    "count": 1,
+    "topics": [
+      {
+        "name": null,
+        "notes": [
+          {
+            "title": "Examen Final 17",
+            "url": "https://github.com/FranprzDev/apuntes-cli/blob/main/materiales/Fisica%20II/Examen%20Final%2017.md"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "name": "Ing. de Software",
     "count": 7,
     "topics": [
@@ -750,7 +760,7 @@ export const NOTE_SUBJECTS: NoteSubject[] = [
   },
   {
     "name": "Investigacion Operativa",
-    "count": 9,
+    "count": 8,
     "topics": [
       {
         "name": null,
@@ -770,10 +780,6 @@ export const NOTE_SUBJECTS: NoteSubject[] = [
           {
             "title": "PL",
             "url": "https://github.com/FranprzDev/apuntes-cli/blob/main/materiales/Investigacion%20Operativa/PL.md"
-          },
-          {
-            "title": "Redes 2-6-26",
-            "url": "https://github.com/FranprzDev/apuntes-cli/blob/main/materiales/Investigacion%20Operativa/Redes%202-6-26.md"
           },
           {
             "title": "Sin título",
@@ -802,21 +808,8 @@ export const NOTE_SUBJECTS: NoteSubject[] = [
   },
   {
     "name": "Legislación",
-    "count": 15,
+    "count": 13,
     "topics": [
-      {
-        "name": null,
-        "notes": [
-          {
-            "title": "Primera Reu - Notas 24-6-25",
-            "url": "https://github.com/FranprzDev/apuntes-cli/blob/main/materiales/Legislaci%C3%B3n/Primera%20Reu%20-%20Notas%2024-6-25.md"
-          },
-          {
-            "title": "Rebase",
-            "url": "https://github.com/FranprzDev/apuntes-cli/blob/main/materiales/Legislaci%C3%B3n/Rebase.md"
-          }
-        ]
-      },
       {
         "name": "Primer Parcial",
         "notes": [
@@ -923,11 +916,15 @@ export const NOTE_SUBJECTS: NoteSubject[] = [
   },
   {
     "name": "redes",
-    "count": 1,
+    "count": 2,
     "topics": [
       {
         "name": null,
         "notes": [
+          {
+            "title": "Redes 2-6-26",
+            "url": "https://github.com/FranprzDev/apuntes-cli/blob/main/materiales/redes/Redes%202-6-26.md"
+          },
           {
             "title": "subnetting",
             "url": "https://github.com/FranprzDev/apuntes-cli/blob/main/materiales/redes/subnetting.md"
