@@ -11,7 +11,8 @@
     "check:portfolio": "node scripts/check-portfolio.mjs",
     "check:agent": "node scripts/check-agent.mjs",
     "cv:pdf": "node scripts/generate-cv-pdfs.mjs",
-    "check:shaders": "vgpu check src/components/three/shaders/nebula.wgsl --require-validation"
+    "check:shaders": "vgpu check src/components/three/shaders/nebula.wgsl --require-validation",
+    "notes:index": "node scripts/generate-notes-index.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.1",

@@ -80,6 +80,27 @@
   font-size: 0.75rem;
   color: rgba(190, 208, 255, 0.5);
 }
+.notes-search-hint {
+  margin: 0.15rem 0 0;
+  font-size: 0.75rem;
+  color: rgba(190, 208, 255, 0.45);
+}
+.notes-page mark {
+  background: rgba(190, 208, 255, 0.22);
+  color: #fff;
+  border-radius: 0.2rem;
+  padding: 0 0.1em;
+}
+.notes-snippet {
+  margin: 0.1rem 0 0;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: rgba(226, 232, 255, 0.62);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
 
 .notes-subjects {
   display: grid;
