@@ -17,6 +17,7 @@ import {
   projectBySlug,
 } from "@/lib/mcp/portfolio";
 import { MCP_SERVER_INFO, McpTool } from "@/lib/mcp/tools";
+import { listNoteSubjects, searchNotes } from "@/lib/mcp/notes";
 import { MCP_CORS_HEADERS, withCors } from "@/lib/mcp/http";
 import { checkRateLimit, clientKey } from "@/lib/mcp/rateLimit";
 
@@ -61,7 +62,7 @@ function json(data: unknown) {
 
 function buildServer(origin: string) {
   const server = new McpServer(MCP_SERVER_INFO, {
-    instructions: `Read-only facts about Francisco Perez (${primaryTitle(Language.En)}, Tucumán, Argentina) taken from his portfolio. Use these tools instead of guessing; availability, salary and rankings are not part of the data. Tools that return text take an optional language ('en' default, or 'es'). His CV is published in several versions, one per kind of role: call ${McpTool.ListCvVersions} to pick the one that fits a role, then ${McpTool.GetCv} with that version for its content and PDF.`,
+    instructions: `Read-only facts about Francisco Perez (${primaryTitle(Language.En)}, Tucumán, Argentina) taken from his portfolio. Use these tools instead of guessing; availability, salary and rankings are not part of the data. Tools that return text take an optional language ('en' default, or 'es'). His CV is published in several versions, one per kind of role: call ${McpTool.ListCvVersions} to pick the one that fits a role, then ${McpTool.GetCv} with that version for its content and PDF. He also publishes his university notes (FranNotes, UTN FRT) as open data: ${McpTool.SearchNotes} searches their full text and ${McpTool.ListNoteSubjects} lists the subjects.`,
   });
 
   server.registerTool(
@@ -151,6 +152,38 @@ function buildServer(origin: string) {
       if (!project) return { isError: true, content: [{ type: "text" as const, text: `Unknown slug: ${slug}` }] };
       return json(project);
     }
+  );
+
+  server.registerTool(
+    McpTool.ListNoteSubjects,
+    {
+      title: "FranNotes subjects",
+      description:
+        "FranNotes, Francisco's open university notes (UTN FRT systems engineering): the subjects with their note counts and the repository URL. The notes are public on GitHub; use search_notes to find notes by content. Takes no arguments.",
+      annotations: readOnly,
+    },
+    async () => json(listNoteSubjects())
+  );
+
+  server.registerTool(
+    McpTool.SearchNotes,
+    {
+      title: "Search FranNotes",
+      description:
+        "Accent-insensitive full-text search over FranNotes, Francisco's open university notes (UTN FRT). Every query word must match the title, subject, topic or content of a note. Returns matching notes with subject, GitHub URL and a content snippet.",
+      inputSchema: {
+        query: z.string().min(1).describe("Words to look for, e.g. 'subnetting', 'integral doble', 'patrones grasp'."),
+        limit: z
+          .number()
+          .int()
+          .min(1)
+          .max(20)
+          .optional()
+          .describe("Maximum results (default 8, up to 20)."),
+      },
+      annotations: readOnly,
+    },
+    async ({ query, limit }) => json(searchNotes(query, limit))
   );
 
   // The tool set is fixed and the server is stateless, so it never sends
