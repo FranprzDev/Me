@@ -3,7 +3,7 @@ import { mkdir, readFile } from "node:fs/promises";
 import { chromium, devices } from "playwright";
 import AxeBuilder from "@axe-core/playwright";
 import { privateClientLeaks, privateClientMentions, privateClientPdfLeaks } from "./client-privacy.mjs";
-import { CV_LOCALES, CV_VARIANTS, MANIFEST, PDF_DIR, cvDriveDownloadUrl, cvPdfFile, cvRoute, cvSourceHash, pdfPageCount, pdfVersion } from "./cv-pdf-shared.mjs";
+import { CV_LOCALES, CV_VARIANTS, CV_VARIANTS_BY_LOCALE, MANIFEST, PDF_DIR, cvDriveDownloadUrl, cvPdfFile, cvRoute, cvSourceHash, pdfPageCount, pdfVersion } from "./cv-pdf-shared.mjs";
 
 const baseURL = process.env.PORTFOLIO_URL || "http://localhost:3000";
 const output = `artifacts/portfolio-quality/${process.env.HEADFUL === "1" ? "headful" : "headless"}`;
@@ -64,7 +64,7 @@ async function checkCvPages(browser) {
   // Each manifest entry records the content version the site appends as ?v=.
   const versions = new Map();
   for (const locale of CV_LOCALES) {
-    for (const variant of CV_VARIANTS) {
+    for (const variant of CV_VARIANTS_BY_LOCALE[locale]) {
       const file = cvPdfFile(variant, locale);
       const bytes = await readFile(`${PDF_DIR}/${file}`);
       assert.equal(pdfPageCount(bytes), 1, `${file}: one page`);
@@ -93,7 +93,7 @@ async function checkCvPages(browser) {
   }
   const pages = CV_LOCALES.flatMap((locale) => [
     { route: locale === "es" ? "/es/cv" : "/cv", locale, variant: null },
-    ...CV_VARIANTS.map((variant) => ({ route: cvRoute(variant, locale), locale, variant })),
+    ...CV_VARIANTS_BY_LOCALE[locale].map((variant) => ({ route: cvRoute(variant, locale), locale, variant })),
   ]);
   for (const [name, options] of [
     ["cv-mobile", { viewport: { width: 412, height: 915 }, isMobile: true, hasTouch: true }],
