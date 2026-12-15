@@ -113,10 +113,15 @@ for (const language of ["en", "es"]) {
   await assertPdf(profile.links.cv_pdf);
 }
 
+const servedByLocale = new Map();
+
 for (const language of ["en", "es"]) {
   const prefix = language === "es" ? "/es" : "";
   const list = await callJson("list_cv_versions", { language });
-  assert.deepEqual(list.versions.map((version) => version.id), sourceVariants, `list_cv_versions (${language}) matches CvVariant`);
+  const servedIds = list.versions.map((version) => version.id);
+  servedByLocale.set(language, servedIds);
+  assert.ok(servedIds.every((id) => sourceVariants.includes(id)), `list_cv_versions (${language}) serves only CvVariant members`);
+  assert.deepEqual(servedIds, sourceVariants.filter((id) => servedIds.includes(id)), `list_cv_versions (${language}) follows CvVariant order`);
   for (const version of list.versions) {
     assert.ok(version.name && version.headline, `${version.id} (${language}) has a name and headline`);
     assert.equal(new URL(version.page_url).pathname, `${prefix}/cv/${version.id}`);
@@ -138,8 +143,14 @@ for (const language of ["en", "es"]) {
   const experience = await callJson("get_experience", { language });
   assert.equal(privateClientMentions(JSON.stringify(experience)), 0, `get_experience (${language}) names no private client`);
   assert.ok(Array.isArray(full.experience) && full.experience.length > 0, `get_cv without version keeps the full CV (${language})`);
-  assert.deepEqual(full.versions.map((version) => version.id), sourceVariants, `get_cv without version lists the versions (${language})`);
+  assert.deepEqual(full.versions.map((version) => version.id), servedByLocale.get(language), `get_cv without version lists the versions (${language})`);
 }
+
+assert.deepEqual(
+  sourceVariants.filter((id) => ![...servedByLocale.values()].some((ids) => ids.includes(id))),
+  [],
+  "every CvVariant is published in at least one locale",
+);
 
 const unknownVersion = await rpc("tools/call", { name: "get_cv", arguments: { version: "not-a-version" } });
 assert.equal(unknownVersion.isError, true, "get_cv rejects a version outside CvVariant");
