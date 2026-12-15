@@ -5,31 +5,31 @@
       "route": "/cv/fde",
       "file": "francisco-perez-cv-fde-en.pdf",
       "pages": 1,
-      "version": "0d716e43a1ee"
+      "version": "6bad3617918c"
     },
     {
       "route": "/cv/fullstack",
       "file": "francisco-perez-cv-fullstack-en.pdf",
       "pages": 1,
-      "version": "1f48af5234cb"
+      "version": "4370a0c656fc"
     },
     {
       "route": "/cv/frontend",
       "file": "francisco-perez-cv-frontend-en.pdf",
       "pages": 1,
-      "version": "54cce502202f"
+      "version": "88f65607bfec"
     },
     {
       "route": "/cv/backend",
       "file": "francisco-perez-cv-backend-en.pdf",
       "pages": 1,
-      "version": "586cd894d469"
+      "version": "57963edcd128"
     },
     {
       "route": "/cv/applied-ai",
       "file": "francisco-perez-cv-applied-ai-en.pdf",
       "pages": 1,
-      "version": "c20feae9aaf2"
+      "version": "568e770adbe6"
     },
     {
       "route": "/es/cv/fde",
