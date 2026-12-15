@@ -171,7 +171,7 @@ async function checkCvPages(browser) {
         assert.equal(await page.locator(".cv-doc").isVisible(), true, `${route}: résumé printed`);
         await page.emulateMedia({ media: "screen" });
       } else {
-        assert.equal(await page.locator(".cv-card").count(), CV_VARIANTS.length, `${route}: index lists every version`);
+        assert.equal(await page.locator(".cv-card").count(), CV_VARIANTS_BY_LOCALE[locale].length, `${route}: index lists every version published in this locale`);
         // Each card is one action: the whole tile downloads that version's PDF, with no inner buttons.
         const cards = await page.locator(".cv-card").evaluateAll((els) =>
           els.map((el) => ({
@@ -184,7 +184,7 @@ async function checkCvPages(browser) {
         );
         assert.deepEqual(
           cards.map(({ href }) => href),
-          CV_VARIANTS.map((variant) => expectedCvDownload(variant, locale)),
+          CV_VARIANTS_BY_LOCALE[locale].map((variant) => expectedCvDownload(variant, locale)),
           `${route}: cards link to the current download of each version`,
         );
         for (const card of cards) {
