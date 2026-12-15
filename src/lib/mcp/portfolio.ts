@@ -1,5 +1,5 @@
 import {
-  CV_VARIANTS,
+  variantsForLocale,
   CvLocale,
   CvSection,
   CvVariant,
@@ -191,7 +191,7 @@ function summarizeCvVersion(resolved: ResolvedCv, origin: string): CvVersionSumm
 
 export function listCvVersions(language: Language, origin: string): CvVersionList {
   const locale = cvLocale(language);
-  const versions = CV_VARIANTS.map((variant) => summarizeCvVersion(getCv(variant, locale), origin));
+  const versions = variantsForLocale(locale).map((variant) => summarizeCvVersion(getCv(variant, locale), origin));
   return { language, about: CV_UI.indexTitle[locale], versions };
 }
 

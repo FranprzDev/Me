@@ -5,6 +5,7 @@ export enum CvVariant {
   Frontend = "frontend",
   Backend = "backend",
   AppliedAi = "applied-ai",
+  Startups = "startups",
 }
 
 /** Languages each résumé is published in. */
@@ -73,6 +74,12 @@ export type CertificationGroup = {
 /** One variant's composition of the shared facts. */
 export type CvDefinition = {
   variant: CvVariant;
+  /**
+   * Locales this variant is published in. Omitted means both. A variant that
+   * only exists in one language (a CV written for that market) sets this so the
+   * other locale's index, switcher, sitemap and routes skip it.
+   */
+  locales?: CvLocale[];
   /** Short name used in the index, the switcher and file names. */
   label: Localized;
   headline: Localized;

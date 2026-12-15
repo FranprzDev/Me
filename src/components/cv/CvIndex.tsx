@@ -1,4 +1,4 @@
-import { CV_NAME, CV_VARIANTS, cvHeadline, cvLabel, cvPdfFile, cvPdfPath, type CvLocale } from "@/content/cv";
+import { CV_NAME, variantsForLocale, cvHeadline, cvLabel, cvPdfFile, cvPdfPath, type CvLocale } from "@/content/cv";
 import { CV_UI, cvDownloadLabel } from "@/content/cv/ui";
 import { cvDriveDownloadUrl } from "@/lib/cvDrive";
 import { CvBar } from "./CvBar";
@@ -22,7 +22,7 @@ export function CvIndex({ locale }: { locale: CvLocale }) {
           <h1>{CV_UI.indexTitle[locale]}</h1>
         </header>
         <ul className="cv-index__list">
-          {CV_VARIANTS.map((variant, index) => {
+          {variantsForLocale(locale).map((variant, index) => {
             // Versions with a public Drive copy download from Drive; the rest use the committed PDF.
             const driveUrl = cvDriveDownloadUrl(variant, locale);
             return (

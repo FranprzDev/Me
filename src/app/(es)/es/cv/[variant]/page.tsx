@@ -5,7 +5,7 @@ const route = cvVariantRoute(CvLocale.Es);
 
 export const dynamicParams = false;
 
-export const generateStaticParams = cvStaticParams;
+export const generateStaticParams = () => cvStaticParams(CvLocale.Es);
 
 export const generateMetadata = route.generateMetadata;
 

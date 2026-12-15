@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CV_VARIANTS, CvLocale, cvIndexPath, cvLabel, cvPath, cvPdfFile, cvPdfPath, type CvVariant } from "@/content/cv";
+import { variantsForLocale, CvLocale, cvIndexPath, cvLabel, cvPath, cvPdfFile, cvPdfPath, type CvVariant } from "@/content/cv";
 import { cvDriveDownloadUrl } from "@/lib/cvDrive";
 import { CV_UI } from "@/content/cv/ui";
 import { riseStyle } from "./motion";
@@ -64,7 +64,7 @@ export function CvBar({ locale, variant }: CvBarProps) {
             <li>
               <Link href={cvIndexPath(locale)}>{CV_UI.allVersions[locale]}</Link>
             </li>
-            {CV_VARIANTS.map((item) => (
+            {variantsForLocale(locale).map((item) => (
               <li key={item}>
                 <Link href={cvPath(item, locale)} aria-current={item === variant ? "page" : undefined}>
                   {cvLabel(item, locale)}

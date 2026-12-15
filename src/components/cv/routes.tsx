@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { CV_VARIANTS, CvLocale, cvHeadline, cvLabel, getCv, isCvVariant, type CvVariant } from "@/content/cv";
+import { variantsForLocale, CvLocale, cvHeadline, cvLabel, getCv, isCvVariant, type CvVariant } from "@/content/cv";
 import { CV_UI } from "@/content/cv/ui";
 import { CvDocument } from "./CvDocument";
 import { CvIndex } from "./CvIndex";
@@ -13,8 +13,8 @@ import { cvOgImage } from "./og";
 
 export type CvRouteParams = { params: Promise<{ variant: string }> };
 
-export function cvStaticParams(): { variant: CvVariant }[] {
-  return CV_VARIANTS.map((variant) => ({ variant }));
+export function cvStaticParams(locale: CvLocale): { variant: CvVariant }[] {
+  return variantsForLocale(locale).map((variant) => ({ variant }));
 }
 
 async function variantFrom(params: CvRouteParams["params"]): Promise<CvVariant> {

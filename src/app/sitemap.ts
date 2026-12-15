@@ -1,23 +1,43 @@
 import type { MetadataRoute } from "next";
 import { PROJECTS } from "@/data/projects";
-import { CV_LOCALES, CV_VARIANTS, cvIndexPath, cvPath } from "@/content/cv/routes";
+import { CV_LOCALES, cvIndexPath, cvPath } from "@/content/cv/routes";
+import { variantsForLocale } from "@/content/cv";
 import { CvLocale, type CvVariant } from "@/content/cv/types";
 import { SITE_URL } from "@/lib/site";
 
 /** Every CV route in both languages, each listing its hreflang alternates. */
 function cvEntries(base: string): MetadataRoute.Sitemap {
-  const pages: ((locale: CvLocale) => string)[] = [
-    cvIndexPath,
-    ...CV_VARIANTS.map((variant: CvVariant) => (locale: CvLocale) => cvPath(variant, locale)),
-  ];
-  return pages.flatMap((pathFor) =>
-    CV_LOCALES.map((locale) => ({
-      url: `${base}${pathFor(locale)}`,
+  // A variant published in one locale only has a route in that locale, so the
+  // sitemap lists per locale instead of assuming both.
+  return CV_LOCALES.flatMap((locale) => {
+    const variants = variantsForLocale(locale);
+    const paths: { path: string; alternates?: Record<string, string> }[] = [
+      {
+        path: cvIndexPath(locale),
+        alternates: {
+          en: `${base}${cvIndexPath(CvLocale.En)}`,
+          es: `${base}${cvIndexPath(CvLocale.Es)}`,
+        },
+      },
+      ...variants.map((variant) => {
+        const inBoth =
+          variantsForLocale(CvLocale.En).includes(variant) &&
+          variantsForLocale(CvLocale.Es).includes(variant);
+        return {
+          path: cvPath(variant, locale),
+          alternates: inBoth
+            ? { en: `${base}${cvPath(variant, CvLocale.En)}`, es: `${base}${cvPath(variant, CvLocale.Es)}` }
+            : undefined,
+        };
+      }),
+    ];
+    return paths.map(({ path, alternates }) => ({
+      url: `${base}${path}`,
       changeFrequency: "monthly" as const,
       priority: 0.7,
-      alternates: { languages: { en: `${base}${pathFor(CvLocale.En)}`, es: `${base}${pathFor(CvLocale.Es)}` } },
-    })),
-  );
+      ...(alternates ? { alternates: { languages: alternates } } : {}),
+    }));
+  });
 }
 
 export default function sitemap(): MetadataRoute.Sitemap {

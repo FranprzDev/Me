@@ -1,5 +1,5 @@
 import * as F from "./facts";
-import { CvSection, CvVariant, type CvDefinition, type ExperienceEntry, type SkillRow } from "./types";
+import { CvLocale, CvSection, CvVariant, type CvDefinition, type ExperienceEntry, type SkillRow } from "./types";
 
 /*
  * Each variant is a re-ordering and re-emphasis of the facts in ./facts.ts,
@@ -162,10 +162,32 @@ const fde: CvDefinition = {
 };
 
 /** Variants in the order the index and the switcher list them. */
+
+/** Product Engineer / Startups, published in Spanish only (the version Fran sends most). */
+const startups: CvDefinition = {
+  variant: CvVariant.Startups,
+  locales: [CvLocale.Es],
+  label: { en: "Product Engineer / Startups", es: "Product Engineer / Startups" },
+  headline: {
+    en: "Product Engineer · Full-stack + IA · Productos de punta a punta en equipos chicos",
+    es: "Product Engineer · Full-stack + IA · Productos de punta a punta en equipos chicos",
+  },
+  summary: {
+    en: "Ingeniero de software con cuatro años de experiencia construyendo y llevando productos web a producción de punta a punta. Trabajo cómodo en equipos chicos y con problemas mal definidos: hablo con el usuario, decido qué vale la pena construir, lo hago y me hago cargo de lo que pasa después. Foco actual en IA aplicada: agentes con tool calling, RAG y automatización de procesos. Estudiante de Ingeniería en Sistemas (UTN-FRT, en curso). Ganador nacional de NASA Space Apps 2024.",
+    es: "Ingeniero de software con cuatro años de experiencia construyendo y llevando productos web a producción de punta a punta. Trabajo cómodo en equipos chicos y con problemas mal definidos: hablo con el usuario, decido qué vale la pena construir, lo hago y me hago cargo de lo que pasa después. Foco actual en IA aplicada: agentes con tool calling, RAG y automatización de procesos. Estudiante de Ingeniería en Sistemas (UTN-FRT, en curso). Ganador nacional de NASA Space Apps 2024.",
+  },
+  sections,
+  skills: [F.SKILL_AI, F.SKILL_LANGUAGES, F.SKILL_FRONTEND, F.SKILL_BACKEND, F.SKILL_DATA_CLOUD, F.SKILL_AUTOMATION, F.SKILL_PRACTICES],
+  experience,
+  projects: [F.PROJECT_SCOPEPROFIT, F.PROJECT_PROOFY, F.PROJECT_REELSMITH, F.PROJECT_NASA, F.PROJECT_VORTEX],
+  certifications: F.CERT_GROUPS,
+};
+
 export const CV_DEFINITIONS: Record<CvVariant, CvDefinition> = {
   [CvVariant.Fde]: fde,
   [CvVariant.Fullstack]: fullstack,
   [CvVariant.Frontend]: frontend,
   [CvVariant.Backend]: backend,
   [CvVariant.AppliedAi]: appliedAi,
+  [CvVariant.Startups]: startups,
 };

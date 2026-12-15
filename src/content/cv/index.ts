@@ -1,11 +1,20 @@
 import { CV_CONTACTS, CV_EMAIL, CV_LOCATION, CV_NAME, EDUCATION, LANGUAGES, SECTION_TITLES, SKILL_EXTRA } from "./facts";
 import { CvSection, type CvLocale, type CvVariant, type ResolvedCv } from "./types";
 import { CV_DEFINITIONS } from "./variants";
+import { CV_VARIANTS } from "./routes";
 
 export { CvLocale, CvSection, CvVariant } from "./types";
 export type { ResolvedCv } from "./types";
 export { CV_NAME, PORTFOLIO_URL } from "./facts";
 export * from "./routes";
+
+/** Variants published in this locale, in the approved index order. */
+export function variantsForLocale(locale: CvLocale): CvVariant[] {
+  return CV_VARIANTS.filter((variant) => {
+    const locales = CV_DEFINITIONS[variant].locales;
+    return locales === undefined || locales.includes(locale);
+  });
+}
 
 export function cvLabel(variant: CvVariant, locale: CvLocale): string {
   return CV_DEFINITIONS[variant].label[locale];

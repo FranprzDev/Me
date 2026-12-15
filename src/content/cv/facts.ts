@@ -49,8 +49,8 @@ export const SECTION_TITLES: Record<CvSection, Localized> = {
 
 /** Shown inside the education section, under the "Languages"/"Idiomas" label. */
 export const LANGUAGES: Localized = {
-  en: "Spanish (native) · English (C1) · Russian (A1)",
-  es: "español (nativo) · inglés (C1) · ruso (A1)",
+  en: "Spanish (native) · English (B1) · Russian (A1)",
+  es: "español (nativo) · inglés (B1) · ruso (A1)",
 };
 
 export const EDUCATION: EducationEntry[] = [

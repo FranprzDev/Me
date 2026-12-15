@@ -3,7 +3,12 @@ import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 
 /** Variants and locales served under /cv and /es/cv (mirrors src/content/cv/types.ts). */
-export const CV_VARIANTS = ["fde", "fullstack", "frontend", "backend", "applied-ai"];
+export const CV_VARIANTS = ["fde", "fullstack", "frontend", "backend", "applied-ai", "startups"];
+/** Variants published per locale: startups is Spanish only. Mirrors variants.ts. */
+export const CV_VARIANTS_BY_LOCALE = {
+  en: ["fde", "fullstack", "frontend", "backend", "applied-ai"],
+  es: ["fde", "fullstack", "frontend", "backend", "applied-ai", "startups"],
+};
 export const CV_LOCALES = ["en", "es"];
 
 export const PDF_DIR = "public/cv/files";

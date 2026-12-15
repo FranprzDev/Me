@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { chromium } from "playwright";
-import { CV_LOCALES, CV_VARIANTS, MANIFEST, PDF_DIR, cvPdfFile, cvRoute, cvSourceHash, pdfPageCount, pdfVersion } from "./cv-pdf-shared.mjs";
+import { CV_LOCALES, CV_VARIANTS_BY_LOCALE, MANIFEST, PDF_DIR, cvPdfFile, cvRoute, cvSourceHash, pdfPageCount, pdfVersion } from "./cv-pdf-shared.mjs";
 
 /**
  * Renders every /cv page to the PDF behind its "Download PDF" button.
@@ -28,7 +28,7 @@ async function main() {
     const context = await browser.newContext();
     const page = await context.newPage();
     for (const locale of CV_LOCALES) {
-      for (const variant of CV_VARIANTS) {
+      for (const variant of CV_VARIANTS_BY_LOCALE[locale]) {
         const route = cvRoute(variant, locale);
         const response = await page.goto(`${baseURL}${route}`, { waitUntil: "networkidle" });
         assert.equal(response?.status(), 200, route);
