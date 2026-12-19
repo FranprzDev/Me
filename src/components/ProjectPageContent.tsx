@@ -1267,7 +1267,10 @@ function ContributionGraph({ tl }: { tl: <T>(value: Record<"es" | "en", T>) => T
               {OPEN_SOURCE_TOTALS.prs} <span>{tl({ es: "PRs mergeados", en: "merged PRs" })}</span>
             </p>
             <p className="oss-graph__meta">
-              {OPEN_SOURCE_TOTALS.repos} {tl({ es: "repos", en: "repos" })}
+              {tl({
+                es: `en estos ${OPEN_SOURCE_TOTALS.repos} repos`,
+                en: `in these ${OPEN_SOURCE_TOTALS.repos} repos`,
+              })}
             </p>
             <p className="oss-graph__actions oss-graph__hint">
               {tl({ es: "Tocá un nodo", en: "Tap a node" })}
