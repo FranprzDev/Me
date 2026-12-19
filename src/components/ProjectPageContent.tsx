@@ -3,7 +3,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CV } from "@/data/cv";
 import { PROJECTS, type Project, type ProjectItem } from "@/data/projects";
 import { OPEN_SOURCE_PROJECTS, OPEN_SOURCE_TOTALS, type OpenSourceProject } from "@/data/openSource";
@@ -1064,7 +1064,19 @@ interface GraphNode {
   anchor: "start" | "middle" | "end";
 }
 
-const GRAPH = {
+interface GraphFrame {
+  width: number;
+  height: number;
+  centerX: number;
+  centerY: number;
+  innerX: number;
+  innerY: number;
+  outerX: number;
+  outerY: number;
+  node: number;
+}
+
+const GRAPH: GraphFrame = {
   width: 1000,
   height: 496,
   centerX: 500,
@@ -1073,9 +1085,22 @@ const GRAPH = {
   innerY: 126,
   outerX: 368,
   outerY: 202,
+  node: 24,
 };
 
-function graphLayout(projects: OpenSourceProject[]): GraphNode[] {
+const GRAPH_COMPACT: GraphFrame = {
+  width: 1000,
+  height: 760,
+  centerX: 500,
+  centerY: 380,
+  innerX: 200,
+  innerY: 150,
+  outerX: 300,
+  outerY: 280,
+  node: 17,
+};
+
+function graphLayout(projects: OpenSourceProject[], frame: GraphFrame): GraphNode[] {
   const ordered = [...projects].sort((a, b) => b.prs.length - a.prs.length);
   const busiest = ordered[0]?.prs.length ?? 1;
   const nodes: GraphNode[] = [];
@@ -1083,9 +1108,9 @@ function graphLayout(projects: OpenSourceProject[]): GraphNode[] {
     const angle = offset + (index / ringSize) * Math.PI * 2;
     const cos = Math.cos(angle);
     const sin = Math.sin(angle);
-    const r = 10 + 24 * Math.sqrt(project.prs.length / busiest);
-    const x = GRAPH.centerX + cos * rx;
-    const y = GRAPH.centerY + sin * ry;
+    const r = 10 + frame.node * Math.sqrt(project.prs.length / busiest);
+    const x = frame.centerX + cos * rx;
+    const y = frame.centerY + sin * ry;
     const sideways = Math.abs(cos) > 0.5;
     nodes.push({
       project,
@@ -1099,30 +1124,40 @@ function graphLayout(projects: OpenSourceProject[]): GraphNode[] {
   };
   const inner = ordered.slice(0, 4);
   const outer = ordered.slice(4);
-  inner.forEach((project, index) => place(project, index, inner.length, GRAPH.innerX, GRAPH.innerY, -Math.PI / 2));
-  outer.forEach((project, index) => place(project, index, outer.length, GRAPH.outerX, GRAPH.outerY, -Math.PI / 2 + Math.PI / outer.length));
+  inner.forEach((project, index) => place(project, index, inner.length, frame.innerX, frame.innerY, -Math.PI / 2));
+  outer.forEach((project, index) => place(project, index, outer.length, frame.outerX, frame.outerY, -Math.PI / 2 + Math.PI / outer.length));
   return nodes;
 }
 
-function starField(count: number) {
+function starField(count: number, frame: GraphFrame) {
   let seed = 11;
   const next = () => {
     seed = (seed * 16807) % 2147483647;
     return seed / 2147483647;
   };
   return Array.from({ length: count }, () => ({
-    x: next() * GRAPH.width,
-    y: next() * GRAPH.height,
+    x: next() * frame.width,
+    y: next() * frame.height,
     r: 0.5 + next() * 1.5,
     opacity: 0.1 + next() * 0.35,
   }));
 }
 
-const GRAPH_STARS = starField(54);
-
 function ContributionGraph({ tl }: { tl: <T>(value: Record<"es" | "en", T>) => T }) {
   const [active, setActive] = useState<string | null>(null);
-  const nodes = graphLayout(OPEN_SOURCE_PROJECTS);
+  const [compact, setCompact] = useState(false);
+
+  useEffect(() => {
+    const query = window.matchMedia("(max-width: 640px)");
+    const sync = () => setCompact(query.matches);
+    sync();
+    query.addEventListener("change", sync);
+    return () => query.removeEventListener("change", sync);
+  }, []);
+
+  const frame = compact ? GRAPH_COMPACT : GRAPH;
+  const nodes = graphLayout(OPEN_SOURCE_PROJECTS, frame);
+  const stars = starField(compact ? 34 : 54, frame);
   const hovered = nodes.find((node) => node.project.repo === active)?.project ?? null;
 
   const openRepo = (repo: string) => {
@@ -1134,7 +1169,11 @@ function ContributionGraph({ tl }: { tl: <T>(value: Record<"es" | "en", T>) => T
 
   return (
     <figure className="oss-graph">
-      <svg viewBox={`0 0 ${GRAPH.width} ${GRAPH.height}`} role="group" aria-label={tl({ es: "Grafo de repos y pull requests", en: "Graph of repos and pull requests" })}>
+      <svg
+        className={compact ? "oss-graph__svg oss-graph__svg--compact" : "oss-graph__svg"}
+        viewBox={`0 0 ${frame.width} ${frame.height}`}
+        role="group"         aria-label={tl({ es: "Grafo de repos y pull requests", en: "Graph of repos and pull requests" })}
+      >
         <defs>
           <radialGradient id="oss-halo" cx="50%" cy="50%" r="50%">
             <stop offset="0%" stopColor="#ff5fa2" stopOpacity="0.22" />
@@ -1142,19 +1181,19 @@ function ContributionGraph({ tl }: { tl: <T>(value: Record<"es" | "en", T>) => T
           </radialGradient>
         </defs>
 
-        <ellipse cx={GRAPH.centerX} cy={GRAPH.centerY} rx={GRAPH.width / 2} ry={GRAPH.height / 2} fill="url(#oss-halo)" />
-        {GRAPH_STARS.map((star, index) => (
+        <ellipse cx={frame.centerX} cy={frame.centerY} rx={frame.width / 2} ry={frame.height / 2} fill="url(#oss-halo)" />
+        {stars.map((star, index) => (
           <circle key={index} className="oss-star" cx={star.x} cy={star.y} r={star.r} opacity={star.opacity} />
         ))}
-        <ellipse className="oss-orbit" cx={GRAPH.centerX} cy={GRAPH.centerY} rx={GRAPH.innerX} ry={GRAPH.innerY} />
-        <ellipse className="oss-orbit oss-orbit--dashed" cx={GRAPH.centerX} cy={GRAPH.centerY} rx={GRAPH.outerX} ry={GRAPH.outerY} />
+        <ellipse className="oss-orbit" cx={frame.centerX} cy={frame.centerY} rx={frame.innerX} ry={frame.innerY} />
+        <ellipse className="oss-orbit oss-orbit--dashed" cx={frame.centerX} cy={frame.centerY} rx={frame.outerX} ry={frame.outerY} />
 
         {nodes.map((node) => (
           <line
             key={`edge-${node.project.repo}`}
             className="oss-edge"
-            x1={GRAPH.centerX}
-            y1={GRAPH.centerY}
+            x1={frame.centerX}
+            y1={frame.centerY}
             x2={node.x}
             y2={node.y}
             data-active={active === node.project.repo || undefined}
@@ -1163,9 +1202,9 @@ function ContributionGraph({ tl }: { tl: <T>(value: Record<"es" | "en", T>) => T
         ))}
 
         <g className="oss-core">
-          <circle cx={GRAPH.centerX} cy={GRAPH.centerY} r={30} className="oss-core__ring" />
-          <circle cx={GRAPH.centerX} cy={GRAPH.centerY} r={9} className="oss-core__dot" />
-          <text x={GRAPH.centerX} y={GRAPH.centerY + 52} textAnchor="middle" className="oss-core__label">
+          <circle cx={frame.centerX} cy={frame.centerY} r={compact ? 24 : 30} className="oss-core__ring" />
+          <circle cx={frame.centerX} cy={frame.centerY} r={compact ? 8 : 9} className="oss-core__dot" />
+          <text x={frame.centerX} y={frame.centerY + (compact ? 46 : 52)} textAnchor="middle" className="oss-core__label">
             FRANPRZDEV
           </text>
         </g>
