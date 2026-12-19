@@ -7,7 +7,7 @@ import { CV_LOCALES, CV_VARIANTS, CV_VARIANTS_BY_LOCALE, MANIFEST, PDF_DIR, cvDr
 
 const baseURL = process.env.PORTFOLIO_URL || "http://localhost:3000";
 const output = `artifacts/portfolio-quality/${process.env.HEADFUL === "1" ? "headful" : "headless"}`;
-const routes = ["/", "/hackathons", "/teaching", "/projects", "/education"];
+const routes = ["/", "/hackathons", "/teaching", "/projects", "/education", "/open-source"];
 
 async function checkPage(page, route, name) {
   const errors = [];
@@ -482,7 +482,8 @@ async function main() {
       assert.ok(Math.abs(boxes.center.cx - vw / 2) < 4, "Focused item is centred");
       assert.ok(boxes.left.cx < vw * 0.25 && boxes.left.right > 8, "One item visible on the left");
       assert.ok(boxes.right.cx > vw * 0.75 && boxes.right.left < vw - 8, "One item visible on the right");
-      assert.ok(boxes.center.w > boxes.left.w && boxes.left.w > boxes.back.w, "Depth: centre > sides > back");
+      assert.ok(boxes.center.w > boxes.left.w && boxes.left.w > boxes["back-right"].w, "Depth: centre > sides > back");
+      assert.ok(Math.abs(boxes["back-left"].cx - boxes["back-right"].cx) > boxes["back-right"].w * 0.5, "The two back items sit side by side");
       assert.ok(layout.scrollW <= vw, "No horizontal scroll");
       assert.equal(await page.locator("#projects h2").textContent(), "Construir cosas que importan.");
       assert.equal(await page.getByText("Hackathones bajo presión").count(), 0, "Removed hackathons tagline");
@@ -500,14 +501,14 @@ async function main() {
       assert.equal(await page.locator("#projects").getByRole("link", { name: "Entrar", exact: true }).count(), 0, "No separate Enter pill");
       // Arrow keys rotate the orbit and keep focus on the new centred item.
       await worldCard.focus();
-      for (let index = 0; index < 4; index++) {
+      for (let index = 0; index < routes.length - 1; index++) {
         assert.equal(await worldCard.getAttribute("href"), routes[index + 1], "Front item links to its world page");
         await page.keyboard.press("ArrowRight");
         await page.waitForFunction(() => document.activeElement?.id === "world-details", null, { timeout: 2000 });
       }
       assert.equal(await worldCard.getAttribute("href"), routes[1], "Orbit wraps");
       await page.keyboard.press("ArrowLeft");
-      assert.equal(await worldCard.getAttribute("href"), routes[4], "ArrowLeft brings the previous item forward");
+      assert.equal(await worldCard.getAttribute("href"), routes[routes.length - 1], "ArrowLeft brings the previous item forward");
       await page.keyboard.press("ArrowRight");
       assert.equal(await worldCard.getAttribute("href"), routes[1], "ArrowRight brings the next item forward");
       // An outer item is a button that brings that exact item to the centre.

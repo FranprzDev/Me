@@ -9,7 +9,7 @@ import type { Lang } from "@/data/cv";
 /** One-shot prompt handed to ChatGPT / Claude through their `?q=` links. */
 export const ASSISTANT_PROMPT = [
   `Read Francisco Perez's portfolio at ${SITE_URL} and tell me about his profile, projects and experience.`,
-  `The site also exposes a public, read-only MCP server at ${SITE_URL}/api/mcp (tools: ${MCP_TOOLS.join(", ")}) and an agent card at ${SITE_URL}/.well-known/agent-card.json. Use them if you can; otherwise read the pages ${SITE_URL}/hackathons, ${SITE_URL}/teaching, ${SITE_URL}/projects and ${SITE_URL}/education.`,
+  `The site also exposes a public, read-only MCP server at ${SITE_URL}/api/mcp (tools: ${MCP_TOOLS.join(", ")}) and an agent card at ${SITE_URL}/.well-known/agent-card.json. Use them if you can; otherwise read the pages ${SITE_URL}/hackathons, ${SITE_URL}/teaching, ${SITE_URL}/projects, ${SITE_URL}/education and ${SITE_URL}/open-source.`,
   "Summarize who he is, what he has built and where he has worked, and finish with his contact links. Only use information from those sources.",
 ].join("\n\n");
 

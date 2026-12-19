@@ -38,12 +38,22 @@ const FADE_MS = 160;
 enum OrbitSlot {
   Center = "center",
   Right = "right",
-  Back = "back",
+  BackRight = "back-right",
+  BackLeft = "back-left",
   Left = "left",
 }
 
-/** Slot for each offset from the centred item (offset 1 is "next"). */
-const SLOT_BY_OFFSET: readonly OrbitSlot[] = [OrbitSlot.Center, OrbitSlot.Right, OrbitSlot.Back, OrbitSlot.Left];
+/**
+ * Slot for each offset from the centred item (offset 1 is "next"): one on each
+ * side and two smaller ones at the back, so the ellipse holds five worlds.
+ */
+const SLOT_BY_OFFSET: readonly OrbitSlot[] = [
+  OrbitSlot.Center,
+  OrbitSlot.Right,
+  OrbitSlot.BackRight,
+  OrbitSlot.BackLeft,
+  OrbitSlot.Left,
+];
 
 /** Surface texture family each world is painted with (pure CSS layers). */
 enum OrbSurface {
@@ -51,6 +61,7 @@ enum OrbSurface {
   Cratered = "cratered",
   Oceanic = "oceanic",
   Storm = "storm",
+  Network = "network",
 }
 
 /** Texture per world; unknown slugs fall back to the banded giant. */
@@ -59,6 +70,7 @@ const SURFACE_BY_SLUG: Readonly<Record<string, OrbSurface>> = {
   teaching: OrbSurface.Cratered,
   projects: OrbSurface.Oceanic,
   education: OrbSurface.Storm,
+  "open-source": OrbSurface.Network,
 };
 
 /** Worlds escorted by a small moon on a tilted orbit. */

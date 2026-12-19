@@ -45,6 +45,12 @@ export const WORLDS: WorldEntry[] = [
     title: { es: "Educación & Formación", en: "Education & Degree" },
     planet: { body: "#3b2d6e", atmoA: "#8f7bff", atmoB: "#d4c9ff", radius: 1.02 },
   },
+  {
+    slug: "open-source",
+    name: "Código Abierto",
+    title: { es: "Código Abierto", en: "Open Source" },
+    planet: { body: "#4a1233", atmoA: "#ff5fa2", atmoB: "#ffd6e8", radius: 0.96 },
+  },
 ];
 
 /**
@@ -52,7 +58,7 @@ export const WORLDS: WorldEntry[] = [
  * que decide, por slug, qué set piece se monta y con qué atmósfera. Es dato
  * puro (sin React) para poder ajustarlo sin tocar el render.
  */
-export type WorldKind = "arena" | "classroom" | "atlas" | "expedition" | "dossier";
+export type WorldKind = "arena" | "classroom" | "atlas" | "expedition" | "network" | "dossier";
 
 export interface WorldSpec {
   /** Qué objeto protagonista vive en el centro de la escena. */
@@ -91,6 +97,7 @@ const hackathons = palette("hackathons");
 const teaching = palette("teaching");
 const projects = palette("projects");
 const education = palette("education");
+const openSource = palette("open-source");
 
 export const WORLD_SPECS: Record<string, WorldSpec> = {
   /* Consola de lanzamiento: se entra al planeta por arriba, como quien se asoma
@@ -139,6 +146,17 @@ export const WORLD_SPECS: Record<string, WorldSpec> = {
     tint: education.atmoA,
     shell: 12,
     camera: { dir: [0.16, 0.34, 0.93], from: 33, depth: 5.4, fov: 52 },
+  },
+  /* Red de contribuciones: se entra de frente, como quien se acerca a un
+     diagrama colgado en la pared. Magenta, el color del merge. */
+  "open-source": {
+    kind: "network",
+    bg: ["#14040d", "#070208"],
+    fog: { color: "#1d0714", density: 0.017 },
+    key: { color: openSource.atmoB, intensity: 1.05 },
+    tint: openSource.atmoA,
+    shell: 11,
+    camera: { dir: [0.06, 0.18, 0.98], from: 31, depth: 5.2, fov: 52 },
   },
 };
 
