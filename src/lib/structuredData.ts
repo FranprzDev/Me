@@ -1,4 +1,5 @@
 import { CV } from "@/data/cv";
+import { OPEN_SOURCE_PROJECTS } from "@/data/openSource";
 import { CV_NAME } from "@/content/cv/facts";
 import { primaryCvPdfPath } from "@/lib/primaryCv";
 import { CvLocale } from "@/content/cv/types";
@@ -60,6 +61,43 @@ export function homeStructuredData() {
         alternateName: ["Francisco Perez — Portfolio", "FranPrzDev", "franprz.vercel.app"],
         inLanguage: ["es", "en"],
         publisher: { "@id": personId },
+      },
+    ],
+  };
+}
+
+/**
+ * CollectionPage + ItemList for /open-source: the page lists every merged pull
+ * request, so the structured data names each one with its repo, number and URL.
+ */
+export function openSourceStructuredData(title: string, description: string) {
+  const site = absoluteUrl("/");
+  const page = absoluteUrl("/open-source");
+  const prs = OPEN_SOURCE_PROJECTS.flatMap((project) =>
+    project.prs.map((pr) => ({ repo: project.repo, ...pr }))
+  );
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": `${page}#page`,
+        url: page,
+        name: title,
+        description,
+        inLanguage: "es",
+        isPartOf: { "@type": "WebSite", "@id": `${site}#website`, url: site },
+        about: { "@type": "Person", "@id": `${site}#person`, name: CV_NAME, url: site },
+        mainEntity: {
+          "@type": "ItemList",
+          numberOfItems: prs.length,
+          itemListElement: prs.map((pr, index) => ({
+            "@type": "ListItem",
+            position: index + 1,
+            name: `${pr.repo} #${pr.number} — ${pr.title}`,
+            url: pr.url,
+          })),
+        },
       },
     ],
   };

@@ -8,6 +8,7 @@
  * URLs, never a fact the HTML does not show.
  */
 import { ME } from "@/data/me";
+import { OPEN_SOURCE_PROJECTS } from "@/data/openSource";
 import {
   Language,
   contact,
@@ -163,8 +164,23 @@ function renderWorld(slug: string, origin: string): string {
         (entry.links.length ? `\n  Links: ${entry.links.join(", ")}` : "")
     ),
     "",
+    ...(slug === "open-source" ? renderMergedPullRequests() : []),
   ];
   return lines.join("\n");
+}
+
+/** Every merged PR the /open-source page shows, grouped by repo. */
+function renderMergedPullRequests(): string[] {
+  return [
+    "## Merged pull requests",
+    "",
+    ...OPEN_SOURCE_PROJECTS.flatMap((project) => [
+      `### ${project.repo}`,
+      "",
+      ...project.prs.map((pr) => `- [#${pr.number} ${pr.title}](${pr.url})`),
+      "",
+    ]),
+  ];
 }
 
 function renderCvIndex(origin: string, language: Language, path: string): string {
