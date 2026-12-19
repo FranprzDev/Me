@@ -4,6 +4,7 @@ import { PROJECTS } from "@/data/projects";
 import { PlanetBackground } from "@/components/PlanetBackground";
 import { ProjectPageContent } from "@/components/ProjectPageContent";
 import { SITE_OG_IMAGE, SITE_OPEN_GRAPH } from "@/lib/seo";
+import { openSourceStructuredData } from "@/lib/structuredData";
 
 export function generateStaticParams() {
   return PROJECTS.map((p) => ({ slug: p.slug }));
@@ -19,13 +20,15 @@ export async function generateMetadata({
   const { slug } = await params;
   const p = PROJECTS.find((x) => x.slug === slug);
   if (!p) return {};
+  const title = p.seo?.title ?? `${p.name} — Francisco Miguel Perez`;
+  const description = p.seo?.description ?? p.description.es;
   return {
-    title: `${p.name} — Francisco Miguel Perez`,
-    description: p.description.es,
+    title,
+    description,
     alternates: { canonical: `/${slug}`, types: { "text/markdown": `/${slug}.md` } },
     openGraph: {
-      title: `${p.name} — Francisco Perez`,
-      description: p.description.es,
+      title: p.seo?.title ?? `${p.name} — Francisco Perez`,
+      description,
       url: `/${slug}`,
       type: "website",
       siteName: SITE_OPEN_GRAPH.siteName,
@@ -43,9 +46,14 @@ export default async function ProjectPage({
   const { slug } = await params;
   const project = PROJECTS.find((x) => x.slug === slug);
   if (!project) notFound();
+  const structuredData =
+    slug === "open-source"
+      ? JSON.stringify(openSourceStructuredData(project.seo?.title ?? project.name, project.seo?.description ?? project.description.es))
+      : null;
 
   return (
     <>
+      {structuredData ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData }} /> : null}
       <PlanetBackground slug={slug} />
       {/* content-layer: el DOM va por encima del canvas 3D (z-index 0). */}
       <main id="main-content" tabIndex={-1} className="section content-layer" style={{ paddingTop: "8rem", justifyContent: "flex-start" }}>

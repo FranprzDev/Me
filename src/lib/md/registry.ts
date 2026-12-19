@@ -8,6 +8,7 @@
  * URLs, never a fact the HTML does not show.
  */
 import { ME } from "@/data/me";
+import { OPEN_SOURCE_PROJECTS } from "@/data/openSource";
 import {
   Language,
   contact,
@@ -21,7 +22,8 @@ import {
   PROJECT_SLUGS,
 } from "@/lib/mcp/portfolio";
 import { MCP_ENDPOINT_PATH, MCP_TOOLS, MCP_TOOL_SUMMARIES } from "@/lib/mcp/tools";
-import { CV_VARIANTS, cvPath } from "@/content/cv/routes";
+import { CV_LOCALES, cvPath } from "@/content/cv/routes";
+import { variantsForLocale } from "@/content/cv";
 import { CvLocale, CvSection, CvVariant } from "@/content/cv/types";
 
 export type MarkdownRoute = {
@@ -163,8 +165,23 @@ function renderWorld(slug: string, origin: string): string {
         (entry.links.length ? `\n  Links: ${entry.links.join(", ")}` : "")
     ),
     "",
+    ...(slug === "open-source" ? renderMergedPullRequests() : []),
   ];
   return lines.join("\n");
+}
+
+/** Every merged PR the /open-source page shows, grouped by repo. */
+function renderMergedPullRequests(): string[] {
+  return [
+    "## Merged pull requests",
+    "",
+    ...OPEN_SOURCE_PROJECTS.flatMap((project) => [
+      `### ${project.repo}`,
+      "",
+      ...project.prs.map((pr) => `- [#${pr.number} ${pr.title}](${pr.url})`),
+      "",
+    ]),
+  ];
 }
 
 function renderCvIndex(origin: string, language: Language, path: string): string {
@@ -212,10 +229,12 @@ function renderCvVariant(origin: string, variant: CvVariant, language: Language,
   return lines.join("\n");
 }
 
-const cvVariantPaths = CV_VARIANTS.flatMap((variant) => [
-  { variant, locale: CvLocale.En, language: Language.En },
-  { variant, locale: CvLocale.Es, language: Language.Es },
-]);
+const cvVariantPaths = CV_LOCALES.flatMap((locale) =>
+  variantsForLocale(locale).map((variant) => ({
+    variant,
+    language: locale === CvLocale.En ? Language.En : Language.Es,
+  }))
+);
 
 /** Every public route with a markdown version. */
 export const MARKDOWN_ROUTES: MarkdownRoute[] = [

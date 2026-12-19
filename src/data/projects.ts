@@ -36,6 +36,8 @@ export interface Project {
   planet: PlanetSpec;
   /** Mundos internos del planeta (p.ej. las dos participaciones en Space Apps). */
   items?: ProjectItem[];
+  /** Título y descripción para buscadores cuando el nombre del mundo dice poco. */
+  seo?: { title?: string; description?: string };
 }
 
 type ProjectDetail = Omit<Project, "slug" | "name" | "title" | "planet">;
@@ -531,6 +533,9 @@ const DETAILS: Record<string, ProjectDetail> = {
     year: "2026",
     featured: true,
     link: "https://github.com/FranprzDev",
+    seo: {
+      title: "Código abierto: PRs mergeados en xstate, Wox, Cap y utn-mcp",
+    },
     // Un item por proyecto: la página los dibuja con su propia lista de PRs,
     // y el markdown y el MCP leen la misma data.
     items: OPEN_SOURCE_PROJECTS.map((project) => ({
