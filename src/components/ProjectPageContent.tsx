@@ -6,13 +6,7 @@ import Image from "next/image";
 import { useState } from "react";
 import { CV } from "@/data/cv";
 import { PROJECTS, type Project, type ProjectItem } from "@/data/projects";
-import {
-  CLASS_REPOS,
-  OPEN_SOURCE_PROJECTS,
-  OPEN_SOURCE_TOTAL_PRS,
-  OPEN_SOURCE_TOTALS,
-  SHARED_REPOS,
-} from "@/data/openSource";
+import { OPEN_SOURCE_PROJECTS, OPEN_SOURCE_TOTALS, type OpenSourceProject } from "@/data/openSource";
 import { useI18n } from "@/lib/i18n";
 import gsap from "gsap";
 import { EntryIndex, type IndexEntry } from "@/components/EntryIndex";
@@ -1056,84 +1050,219 @@ function MergedPr({ pr, es }: { pr: { number: number; title: string; merged: str
   );
 }
 
-/** Red de contribuciones: los proyectos como nodos y los PRs como su tamaño. */
-function ContributionMap({ tl }: { tl: <T>(value: Record<"es" | "en", T>) => T }) {
-  const nodes = OPEN_SOURCE_PROJECTS.map((entry, index) => {
-    const angle = (index / OPEN_SOURCE_PROJECTS.length) * Math.PI * 2 - Math.PI / 2;
-    const ring = index % 2 === 0 ? 116 : 152;
-    return {
-      x: 200 + Math.cos(angle) * ring,
-      y: 200 + Math.sin(angle) * ring,
-      r: 3.5 + Math.min(8, entry.prs.length * 0.55),
-      // A short label keeps the map readable: long project names use their
-      // first word ("AgentRail Software Factory" → "AgentRail").
-      name: entry.name.length > 12 ? entry.name.split(" ")[0] : entry.name,
-      labelled: entry.prs.length >= 5,
-    };
-  });
+function ossId(repo: string) {
+  return `oss-${repo.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}`;
+}
+
+interface GraphNode {
+  project: OpenSourceProject;
+  x: number;
+  y: number;
+  r: number;
+  labelX: number;
+  labelY: number;
+  anchor: "start" | "middle" | "end";
+}
+
+const GRAPH = {
+  width: 1000,
+  height: 496,
+  centerX: 500,
+  centerY: 248,
+  innerX: 255,
+  innerY: 126,
+  outerX: 368,
+  outerY: 202,
+};
+
+function graphLayout(projects: OpenSourceProject[]): GraphNode[] {
+  const ordered = [...projects].sort((a, b) => b.prs.length - a.prs.length);
+  const busiest = ordered[0]?.prs.length ?? 1;
+  const nodes: GraphNode[] = [];
+  const place = (project: OpenSourceProject, index: number, ringSize: number, rx: number, ry: number, offset: number) => {
+    const angle = offset + (index / ringSize) * Math.PI * 2;
+    const cos = Math.cos(angle);
+    const sin = Math.sin(angle);
+    const r = 10 + 24 * Math.sqrt(project.prs.length / busiest);
+    const x = GRAPH.centerX + cos * rx;
+    const y = GRAPH.centerY + sin * ry;
+    const sideways = Math.abs(cos) > 0.5;
+    nodes.push({
+      project,
+      x,
+      y,
+      r,
+      labelX: sideways ? x + (cos > 0 ? r + 12 : -(r + 12)) : x,
+      labelY: sideways ? y + 6 : sin < 0 ? y - r - 14 : y + r + 24,
+      anchor: sideways ? (cos > 0 ? "start" : "end") : "middle",
+    });
+  };
+  const inner = ordered.slice(0, 4);
+  const outer = ordered.slice(4);
+  inner.forEach((project, index) => place(project, index, inner.length, GRAPH.innerX, GRAPH.innerY, -Math.PI / 2));
+  outer.forEach((project, index) => place(project, index, outer.length, GRAPH.outerX, GRAPH.outerY, -Math.PI / 2 + Math.PI / outer.length));
+  return nodes;
+}
+
+function starField(count: number) {
+  let seed = 11;
+  const next = () => {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647;
+  };
+  return Array.from({ length: count }, () => ({
+    x: next() * GRAPH.width,
+    y: next() * GRAPH.height,
+    r: 0.5 + next() * 1.5,
+    opacity: 0.1 + next() * 0.35,
+  }));
+}
+
+const GRAPH_STARS = starField(54);
+
+function ContributionGraph({ tl }: { tl: <T>(value: Record<"es" | "en", T>) => T }) {
+  const [active, setActive] = useState<string | null>(null);
+  const nodes = graphLayout(OPEN_SOURCE_PROJECTS);
+  const hovered = nodes.find((node) => node.project.repo === active)?.project ?? null;
+
+  const openRepo = (repo: string) => {
+    const entry = document.getElementById(ossId(repo));
+    if (!(entry instanceof HTMLDetailsElement)) return;
+    entry.open = true;
+    entry.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
 
   return (
-    <figure className="oss-map">
-      <svg viewBox="0 0 400 400" fill="none" aria-hidden="true">
-        <circle cx="200" cy="200" r="116" stroke="currentColor" strokeOpacity=".13" />
-        <circle cx="200" cy="200" r="152" stroke="currentColor" strokeOpacity=".09" strokeDasharray="2 7" />
-        {nodes.map((node) => (
-          <line key={`l-${node.name}`} x1="200" y1="200" x2={node.x} y2={node.y} stroke="currentColor" strokeOpacity=".16" />
+    <figure className="oss-graph">
+      <svg viewBox={`0 0 ${GRAPH.width} ${GRAPH.height}`} role="group" aria-label={tl({ es: "Grafo de repos y pull requests", en: "Graph of repos and pull requests" })}>
+        <defs>
+          <radialGradient id="oss-halo" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#ff5fa2" stopOpacity="0.22" />
+            <stop offset="100%" stopColor="#ff5fa2" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+
+        <ellipse cx={GRAPH.centerX} cy={GRAPH.centerY} rx={GRAPH.width / 2} ry={GRAPH.height / 2} fill="url(#oss-halo)" />
+        {GRAPH_STARS.map((star, index) => (
+          <circle key={index} className="oss-star" cx={star.x} cy={star.y} r={star.r} opacity={star.opacity} />
         ))}
-        <circle cx="200" cy="200" r="9" fill="currentColor" fillOpacity=".9" />
-        <circle cx="200" cy="200" r="21" stroke="currentColor" strokeOpacity=".28" strokeDasharray="2 6" />
+        <ellipse className="oss-orbit" cx={GRAPH.centerX} cy={GRAPH.centerY} rx={GRAPH.innerX} ry={GRAPH.innerY} />
+        <ellipse className="oss-orbit oss-orbit--dashed" cx={GRAPH.centerX} cy={GRAPH.centerY} rx={GRAPH.outerX} ry={GRAPH.outerY} />
+
         {nodes.map((node) => (
-          <circle key={`n-${node.name}`} cx={node.x} cy={node.y} r={node.r} fill="currentColor" fillOpacity=".92" />
+          <line
+            key={`edge-${node.project.repo}`}
+            className="oss-edge"
+            x1={GRAPH.centerX}
+            y1={GRAPH.centerY}
+            x2={node.x}
+            y2={node.y}
+            data-active={active === node.project.repo || undefined}
+            data-dim={(active !== null && active !== node.project.repo) || undefined}
+          />
         ))}
-        {nodes
-          .filter((node) => node.labelled)
-          .map((node) => (
-            <text key={`t-${node.name}`} x={node.x} y={node.y - node.r - 7} textAnchor="middle" className="oss-map__label">
-              {node.name}
-            </text>
-          ))}
+
+        <g className="oss-core">
+          <circle cx={GRAPH.centerX} cy={GRAPH.centerY} r={30} className="oss-core__ring" />
+          <circle cx={GRAPH.centerX} cy={GRAPH.centerY} r={9} className="oss-core__dot" />
+          <text x={GRAPH.centerX} y={GRAPH.centerY + 52} textAnchor="middle" className="oss-core__label">
+            FRANPRZDEV
+          </text>
+        </g>
+
+        {nodes.map((node) => {
+          const isActive = active === node.project.repo;
+          return (
+            <g
+              key={node.project.repo}
+              className="oss-node"
+              data-active={isActive || undefined}
+              data-dim={(active !== null && !isActive) || undefined}
+              role="button"
+              tabIndex={0}
+              aria-label={`${node.project.name}: ${node.project.prs.length} ${node.project.prs.length === 1 ? "PR" : "PRs"}`}
+              onClick={() => openRepo(node.project.repo)}
+              onKeyDown={(event) => {
+                if (event.key !== "Enter" && event.key !== " ") return;
+                event.preventDefault();
+                openRepo(node.project.repo);
+              }}
+              onMouseEnter={() => setActive(node.project.repo)}
+              onMouseLeave={() => setActive(null)}
+              onFocus={() => setActive(node.project.repo)}
+              onBlur={() => setActive(null)}
+            >
+              <circle cx={node.x} cy={node.y} r={node.r + 14} className="oss-node__halo" />
+              <circle cx={node.x} cy={node.y} r={node.r} className="oss-node__dot" />
+              <text x={node.labelX} y={node.labelY} textAnchor={node.anchor} className="oss-node__label">
+                {node.project.name}
+              </text>
+            </g>
+          );
+        })}
       </svg>
-      <figcaption>{tl({ es: "Cada punto es un proyecto; el tamaño, cuántos PRs.", en: "Each dot is a project; its size is how many PRs." })}</figcaption>
+
+      <div className="oss-graph__card" aria-live="polite">
+        {hovered ? (
+          <>
+            <p className="oss-graph__repo">{hovered.repo}</p>
+            <p className="oss-graph__count">
+              {hovered.prs.length} <span>{tl({ es: hovered.prs.length === 1 ? "PR mergeado" : "PRs mergeados", en: hovered.prs.length === 1 ? "merged PR" : "merged PRs" })}</span>
+            </p>
+            <p className="oss-graph__meta">
+              {hovered.language} · {compactStars(hovered.stars)} ★
+            </p>
+            <p className="oss-graph__actions">
+              <button type="button" onClick={() => openRepo(hovered.repo)}>
+                {tl({ es: "Ver los PRs", en: "See the PRs" })} ↓
+              </button>
+              <a href={hovered.url} target="_blank" rel="noreferrer">
+                repo ↗
+              </a>
+            </p>
+          </>
+        ) : (
+          <>
+            <p className="oss-graph__repo">{tl({ es: "Contribuciones", en: "Contributions" })}</p>
+            <p className="oss-graph__count">
+              {OPEN_SOURCE_TOTALS.prs} <span>{tl({ es: "PRs mergeados", en: "merged PRs" })}</span>
+            </p>
+            <p className="oss-graph__meta">
+              {OPEN_SOURCE_TOTALS.repos} {tl({ es: "repos", en: "repos" })}
+            </p>
+            <p className="oss-graph__actions oss-graph__hint">
+              {tl({ es: "Tocá un nodo", en: "Tap a node" })}
+            </p>
+          </>
+        )}
+      </div>
     </figure>
   );
 }
 
-/** Mundo open source: PRs mergeados en repos de otras personas, agrupados por proyecto.
- *
- * coreografía: el hero entra junto con la red, y cada sistema (proyecto) se
- * suma al scroll con su lista de PRs ya armada.
- */
 function OpenSourceJourney({ project }: { project: Project }) {
   const { tl, lang } = useI18n();
   const es = lang === "es";
 
   const indexEntries: IndexEntry[] = OPEN_SOURCE_PROJECTS.map((entry) => ({
-    id: `oss-${entry.repo.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}`,
+    id: ossId(entry.repo),
     label: entry.name,
     meta: `${entry.prs.length} PRs`,
   }));
 
-  const ossIntro = (root: HTMLElement) => {
-    const q = <T extends Element>(sel: string) => root.querySelector<T>(sel);
-    revealIntro(".oss-hero__copy > *", { trigger: q(".oss-hero")!, y: 24, stagger: 0.09 });
-    revealIntro(".oss-map", { trigger: q(".oss-hero")!, y: 16, stagger: 0 });
-  };
-
   const ref = useScrollScene((root) => {
     const q = <T extends Element>(sel: string) => root.querySelector<T>(sel);
-    revealStagger(".oss-system", { trigger: q(".oss-catalog")!, y: 22, stagger: 0.06 });
-    revealStagger(".oss-shared__head > *, .oss-shared__repo, .oss-class", {
-      trigger: q(".oss-shared")!,
-      y: 20,
-      stagger: 0.07,
-    });
+    revealStagger(".oss-node", { trigger: q(".oss-graph")!, y: 0, stagger: 0.035 });
+    revealStagger(".oss-system", { trigger: q(".oss-catalog")!, y: 22, stagger: 0.05 });
     revealStagger(".planet-nav__side, .planet-nav__orbit", {
       trigger: q(".planet-nav")!,
       y: 16,
       stagger: 0.08,
       start: "top 95%",
     });
-  }, ossIntro);
+  }, (root) => {
+    revealIntro(".oss-hero > *", { trigger: root.querySelector(".oss-hero")!, y: 24, stagger: 0.1 });
+  });
 
   return (
     <article
@@ -1144,122 +1273,47 @@ function OpenSourceJourney({ project }: { project: Project }) {
       <StoryBack />
 
       <header className="oss-hero">
-        <div className="oss-hero__copy">
-          <p className="hud-kicker">
-            {tl({ es: "CONTRIBUCIONES · PULL REQUESTS MERGEADOS", en: "CONTRIBUTIONS · MERGED PULL REQUESTS" })}
-          </p>
-          <h1>{tl({ es: "Código mío que ya corre en repos de otros.", en: "My code, already running in other people's repos." })}</h1>
-          <p className="oss-lede">
-            {tl({
-              es: "Arreglos chicos, con test y sin ruido, en herramientas que uso todos los días. Cada PR de esta lista está mergeado: el link abre el cambio real, con su discusión y quién lo aprobó.",
-              en: "Small fixes, with tests and no noise, in tools I use every day. Every PR here is merged: the link opens the real change, its discussion and who approved it.",
-            })}
-          </p>
-          <dl className="oss-stats">
-            <div>
-              <dt>{tl({ es: "PRs mergeados", en: "Merged PRs" })}</dt>
-              <dd>{OPEN_SOURCE_TOTAL_PRS}</dd>
-            </div>
-            <div>
-              <dt>{tl({ es: "Repos", en: "Repos" })}</dt>
-              <dd>{OPEN_SOURCE_TOTALS.repos}</dd>
-            </div>
-            <div>
-              <dt>{tl({ es: "Proyectos open source", en: "Open source projects" })}</dt>
-              <dd>{OPEN_SOURCE_TOTALS.projects}</dd>
-            </div>
-          </dl>
-        </div>
-        <ContributionMap tl={tl} />
+        <p className="hud-kicker">
+          {tl({ es: "CONTRIBUCIONES · PULL REQUESTS MERGEADOS", en: "CONTRIBUTIONS · MERGED PULL REQUESTS" })}
+        </p>
+        <h1>{tl({ es: "Código mío que ya corre en repos de otros.", en: "My code, already running in other people's repos." })}</h1>
+        <ContributionGraph tl={tl} />
       </header>
 
       <section className="oss-catalog" aria-labelledby="oss-catalog-title">
         <h2 id="oss-catalog-title" className="sr-only">
-          {tl({ es: "Proyectos y sus pull requests mergeados", en: "Projects and their merged pull requests" })}
+          {tl({ es: "Repos y sus pull requests mergeados", en: "Repos and their merged pull requests" })}
         </h2>
-        {OPEN_SOURCE_PROJECTS.map((entry, index) => {
-          const id = `oss-${entry.repo.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}`;
-          return (
-            <article className="oss-system" id={id} key={entry.repo}>
-              <header className="oss-system__head">
-                <span className="oss-system__index">{pad(index + 1)}</span>
-                <div className="oss-system__title">
-                  <h3>
-                    <a href={entry.url} target="_blank" rel="noreferrer">
-                      {entry.repo}
-                    </a>
-                  </h3>
-                  <p>{tl(entry.summary)}</p>
-                </div>
-                <div className="oss-system__meta">
-                  <span className="oss-system__count">{entry.prs.length} PRs</span>
-                  <span>{entry.language}</span>
-                  <span>{compactStars(entry.stars)} ★</span>
-                </div>
-              </header>
+        {OPEN_SOURCE_PROJECTS.map((entry, index) => (
+          <details className="oss-system" id={ossId(entry.repo)} key={entry.repo}>
+            <summary className="oss-system__head">
+              <span className="oss-system__index">{pad(index + 1)}</span>
+              <div className="oss-system__title">
+                <h3>{entry.name}</h3>
+                <span>{entry.repo}</span>
+              </div>
+              <div className="oss-system__meta">
+                <span className="oss-system__count">
+                  {entry.prs.length} {entry.prs.length === 1 ? "PR" : "PRs"}
+                </span>
+                <span>{entry.language}</span>
+                <span>{compactStars(entry.stars)} ★</span>
+              </div>
+              <span className="oss-system__chevron" aria-hidden="true" />
+            </summary>
+            <div className="oss-system__body">
+              <p className="oss-system__summary">{tl(entry.summary)}</p>
               <ul className="oss-prs">
                 {entry.prs.map((pr) => (
                   <MergedPr key={pr.url} pr={pr} es={es} />
                 ))}
               </ul>
-            </article>
-          );
-        })}
-      </section>
-
-      <section className="oss-shared" aria-labelledby="oss-shared-title">
-        <div className="oss-shared__head">
-          <p className="hud-kicker">{tl({ es: "TAMBIÉN · PROYECTOS COMPARTIDOS", en: "ALSO · SHARED PROJECTS" })}</p>
-          <h2 id="oss-shared-title">{tl({ es: "Fuera de las bibliotecas.", en: "Beyond the libraries." })}</h2>
-          <p>
-            {tl({
-              es: "Trabajo sostenido en proyectos de otras personas que no son una librería: la web de una fundación y los trabajos de la facultad.",
-              en: "Sustained work in other people's projects that aren't a library: a foundation's site and university coursework.",
-            })}
-          </p>
-        </div>
-
-        {SHARED_REPOS.map((entry) => (
-          <article className="oss-shared__repo" key={entry.repo}>
-            <header>
-              <h3>
-                <a href={entry.url} target="_blank" rel="noreferrer">
-                  {entry.name}
-                </a>
-              </h3>
-              <span className="oss-system__count">{entry.prs} PRs</span>
-            </header>
-            <p>{tl(entry.summary)}</p>
-            <ul className="oss-prs">
-              {entry.highlights.map((pr) => (
-                <MergedPr key={pr.url} pr={pr} es={es} />
-              ))}
-            </ul>
-            <a className="story-link" href={entry.allPrsUrl} target="_blank" rel="noreferrer">
-              {tl({ es: `Ver los ${entry.prs} PRs`, en: `See all ${entry.prs} PRs` })} ↗
-            </a>
-          </article>
+              <a className="oss-system__link" href={entry.url} target="_blank" rel="noreferrer">
+                {tl({ es: "Abrir el repo", en: "Open the repo" })} ↗
+              </a>
+            </div>
+          </details>
         ))}
-
-        <div className="oss-class">
-          <h3>{tl({ es: "Facultad y proyectos de compañeros", en: "University and classmates' projects" })}</h3>
-          <p>
-            {tl({
-              es: `${OPEN_SOURCE_TOTALS.classPrs} PRs mergeados en ${CLASS_REPOS.length} repos de trabajos en equipo.`,
-              en: `${OPEN_SOURCE_TOTALS.classPrs} merged PRs across ${CLASS_REPOS.length} team coursework repos.`,
-            })}
-          </p>
-          <ul>
-            {CLASS_REPOS.map((entry) => (
-              <li key={entry.repo}>
-                <a href={entry.url} target="_blank" rel="noreferrer">
-                  {entry.name}
-                </a>
-                <span>{entry.prs}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
       </section>
 
       <PlanetNav slug="open-source" />
