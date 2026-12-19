@@ -22,7 +22,8 @@ import {
   PROJECT_SLUGS,
 } from "@/lib/mcp/portfolio";
 import { MCP_ENDPOINT_PATH, MCP_TOOLS, MCP_TOOL_SUMMARIES } from "@/lib/mcp/tools";
-import { CV_VARIANTS, cvPath } from "@/content/cv/routes";
+import { CV_LOCALES, cvPath } from "@/content/cv/routes";
+import { variantsForLocale } from "@/content/cv";
 import { CvLocale, CvSection, CvVariant } from "@/content/cv/types";
 
 export type MarkdownRoute = {
@@ -228,10 +229,12 @@ function renderCvVariant(origin: string, variant: CvVariant, language: Language,
   return lines.join("\n");
 }
 
-const cvVariantPaths = CV_VARIANTS.flatMap((variant) => [
-  { variant, locale: CvLocale.En, language: Language.En },
-  { variant, locale: CvLocale.Es, language: Language.Es },
-]);
+const cvVariantPaths = CV_LOCALES.flatMap((locale) =>
+  variantsForLocale(locale).map((variant) => ({
+    variant,
+    language: locale === CvLocale.En ? Language.En : Language.Es,
+  }))
+);
 
 /** Every public route with a markdown version. */
 export const MARKDOWN_ROUTES: MarkdownRoute[] = [

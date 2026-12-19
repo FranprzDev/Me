@@ -254,6 +254,11 @@ for (const version of (await callJson("list_cv_versions", { language: "en" })).v
   assert.ok(llmsText.includes(version.pdf_url), `llms.txt links the ${version.id} PDF`);
 }
 
+const llmsFull = await fetch(`${baseUrl}/llms-full.txt`);
+assert.equal(llmsFull.status, 200, "llms-full.txt is served");
+const llmsFullText = await llmsFull.text();
+assert.ok(llmsFullText.includes("## Merged pull requests"), "llms-full.txt carries the merged pull requests");
+
 for (const [surface, text] of [["home", home], ["/for-agents", agentsHtml], ["agent card", JSON.stringify(card)], ["llms.txt", llmsText]]) {
   assert.equal(privateClientMentions(text), 0, `${surface} names no private client`);
 }
