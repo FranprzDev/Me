@@ -465,9 +465,9 @@ async function main() {
       await page.waitForTimeout(1200);
       assert.equal(new URL(page.url()).hash, "#projects");
       const slots = page.locator("#projects .orbit-select__slot");
-      assert.equal(await slots.count(), 4, "Four items in the system");
+      assert.equal(await slots.count(), 5, "Five items in the system");
       // Solar layout: one item centred and large, one visible on each side of
-      // the viewport, one smaller at the back; never a horizontal scrollbar.
+      // the viewport, two smaller at the back; never a horizontal scrollbar.
       await page.waitForTimeout(900);
       const layout = await page.evaluate(() => {
         const vw = document.documentElement.clientWidth;
