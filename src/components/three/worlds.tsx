@@ -560,10 +560,119 @@ export function DossierWorld({ inside, reduced }: WorldProps) {
   );
 }
 
+/**
+ * NETWORK — red de contribuciones.
+ *
+ * Un núcleo y los proyectos repartidos en dos capas: cada nodo es un repo y
+ * cada arista, un PR que lo une al resto. El scroll no viaja: hace girar la red
+ * y la enciende, como si se recorriera el grafo de a una contribución.
+ */
+export function NetworkWorld({ inside, reduced, performanceMode }: WorldProps) {
+  const group = useRef<THREE.Group>(null);
+
+  const COUNT = performanceMode ? 16 : 26;
+
+  const core = useMemo(() => {
+    const nodes: THREE.Vector3[] = [];
+    const golden = Math.PI * (3 - Math.sqrt(5));
+    for (let i = 0; i < COUNT; i++) {
+      // Dos capas: los proyectos con más PRs viven más cerca del núcleo.
+      const shell = i % 3 === 0 ? 1.6 : 2.4;
+      const y = 1 - (i / (COUNT - 1)) * 2;
+      const r = Math.sqrt(Math.max(0, 1 - y * y));
+      const theta = golden * i;
+      nodes.push(new THREE.Vector3(Math.cos(theta) * r * shell, y * shell, Math.sin(theta) * r * shell));
+    }
+
+    const nodePos = new Float32Array(COUNT * 3);
+    nodes.forEach((node, i) => {
+      nodePos[i * 3] = node.x;
+      nodePos[i * 3 + 1] = node.y;
+      nodePos[i * 3 + 2] = node.z;
+    });
+
+    const edges: number[] = [];
+    nodes.forEach((node, i) => {
+      // Cada nodo cuelga del núcleo y se enlaza con el siguiente: una malla
+      // abierta, no una esfera cerrada.
+      edges.push(0, 0, 0, node.x, node.y, node.z);
+      if (i % 2 === 0) {
+        const next = nodes[(i + 1) % COUNT];
+        edges.push(node.x, node.y, node.z, next.x, next.y, next.z);
+      }
+    });
+
+    const pointsGeo = new THREE.BufferGeometry();
+    pointsGeo.setAttribute("position", new THREE.BufferAttribute(nodePos, 3));
+    const pointsMat = new THREE.PointsMaterial({
+      color: new THREE.Color("#ffd6e8"),
+      size: 0.15,
+      sizeAttenuation: true,
+      transparent: true,
+      opacity: 0.85,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+
+    const linesGeo = new THREE.BufferGeometry();
+    linesGeo.setAttribute("position", new THREE.Float32BufferAttribute(edges, 3));
+    const linesMat = new THREE.LineBasicMaterial({
+      color: new THREE.Color("#ff5fa2"),
+      transparent: true,
+      opacity: 0.26,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+
+    const hubGeo = new THREE.SphereGeometry(0.22, 20, 14);
+    const hubMat = new THREE.MeshBasicMaterial({ color: new THREE.Color("#ffe6f1") });
+
+    const g = new THREE.Group();
+    g.add(new THREE.LineSegments(linesGeo, linesMat));
+    g.add(new THREE.Points(pointsGeo, pointsMat));
+    g.add(new THREE.Mesh(hubGeo, hubMat));
+    return g;
+  }, [COUNT]);
+
+  useEffect(() => {
+    return () => {
+      core.traverse((object) => {
+        const mesh = object as THREE.Mesh;
+        mesh.geometry?.dispose?.();
+        const material = mesh.material as THREE.Material | undefined;
+        material?.dispose?.();
+      });
+    };
+  }, [core]);
+
+  useFrame((state, dt) => {
+    if (!group.current) return;
+    const p = inside.current;
+    const target = p * Math.PI * 2;
+    group.current.rotation.y += (target - group.current.rotation.y) * dampingFactor(dt, 4);
+    if (!reduced) {
+      group.current.rotation.x = Math.sin(p * Math.PI) * 0.32;
+      // Los nodos respiran: la red se lee viva aunque el scroll esté quieto.
+      const pulse = 0.78 + Math.sin(state.clock.elapsedTime * 1.1) * 0.12;
+      core.children.forEach((child) => {
+        const material = (child as THREE.Points).material as THREE.PointsMaterial | undefined;
+        if (material && "opacity" in material && child instanceof THREE.Points) material.opacity = pulse;
+      });
+    }
+  });
+
+  return (
+    <group ref={group} position={[0, 0, 0]}>
+      <primitive object={core} />
+    </group>
+  );
+}
+
 export const WORLD_SET_PIECES: Record<string, (props: WorldProps) => ReactElement> = {
   arena: ArenaWorld,
   classroom: ClassroomWorld,
   atlas: AtlasWorld,
   expedition: ExpeditionWorld,
+  network: NetworkWorld,
   dossier: DossierWorld,
 };

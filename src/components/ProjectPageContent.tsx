@@ -6,6 +6,13 @@ import Image from "next/image";
 import { useState } from "react";
 import { CV } from "@/data/cv";
 import { PROJECTS, type Project, type ProjectItem } from "@/data/projects";
+import {
+  CLASS_REPOS,
+  OPEN_SOURCE_PROJECTS,
+  OPEN_SOURCE_TOTAL_PRS,
+  OPEN_SOURCE_TOTALS,
+  SHARED_REPOS,
+} from "@/data/openSource";
 import { useI18n } from "@/lib/i18n";
 import gsap from "gsap";
 import { EntryIndex, type IndexEntry } from "@/components/EntryIndex";
@@ -28,6 +35,7 @@ export function ProjectPageContent({ slug }: { slug: string }) {
   if (slug === "teaching") return <MentorshipJourney project={project} />;
   if (slug === "projects") return <ProjectAtlas project={project} />;
   if (slug === "education") return <UniversityJourney project={project} />;
+  if (slug === "open-source") return <OpenSourceJourney project={project} />;
   return <DossierJourney project={project} />;
 }
 
@@ -1010,6 +1018,251 @@ function UniversityJourney({ project }: { project: Project }) {
       )}
 
       <PlanetNav slug="education" />
+      <EntryIndex entries={indexEntries} />
+    </article>
+  );
+}
+
+/* ─────────────────────────  /open-source  ───────────────────────── */
+
+/** The month a PR was merged, in the page's language ("nov 2026" / "Nov 2026"). */
+function mergedLabel(iso: string, es: boolean) {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  return new Intl.DateTimeFormat(es ? "es-AR" : "en-US", {
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(date);
+}
+
+/** Repo stars, compact so a project header stays one line ("30.7k"). */
+function compactStars(value: number) {
+  if (value < 1000) return String(value);
+  return `${Math.round((value / 1000) * 10) / 10}k`;
+}
+
+/** One merged PR: number, title and month, the whole row a link to GitHub. */
+function MergedPr({ pr, es }: { pr: { number: number; title: string; merged: string; url: string }; es: boolean }) {
+  return (
+    <li>
+      <a href={pr.url} target="_blank" rel="noreferrer">
+        <span className="oss-pr__num">#{pr.number}</span>
+        <span className="oss-pr__title">{pr.title}</span>
+        <span className="oss-pr__date">{mergedLabel(pr.merged, es)}</span>
+        <span className="oss-pr__arrow" aria-hidden="true">↗</span>
+      </a>
+    </li>
+  );
+}
+
+/** Red de contribuciones: los proyectos como nodos y los PRs como su tamaño. */
+function ContributionMap({ tl }: { tl: <T>(value: Record<"es" | "en", T>) => T }) {
+  const nodes = OPEN_SOURCE_PROJECTS.map((entry, index) => {
+    const angle = (index / OPEN_SOURCE_PROJECTS.length) * Math.PI * 2 - Math.PI / 2;
+    const ring = index % 2 === 0 ? 116 : 152;
+    return {
+      x: 200 + Math.cos(angle) * ring,
+      y: 200 + Math.sin(angle) * ring,
+      r: 3.5 + Math.min(8, entry.prs.length * 0.55),
+      // A short label keeps the map readable: long project names use their
+      // first word ("AgentRail Software Factory" → "AgentRail").
+      name: entry.name.length > 12 ? entry.name.split(" ")[0] : entry.name,
+      labelled: entry.prs.length >= 5,
+    };
+  });
+
+  return (
+    <figure className="oss-map">
+      <svg viewBox="0 0 400 400" fill="none" aria-hidden="true">
+        <circle cx="200" cy="200" r="116" stroke="currentColor" strokeOpacity=".13" />
+        <circle cx="200" cy="200" r="152" stroke="currentColor" strokeOpacity=".09" strokeDasharray="2 7" />
+        {nodes.map((node) => (
+          <line key={`l-${node.name}`} x1="200" y1="200" x2={node.x} y2={node.y} stroke="currentColor" strokeOpacity=".16" />
+        ))}
+        <circle cx="200" cy="200" r="9" fill="currentColor" fillOpacity=".9" />
+        <circle cx="200" cy="200" r="21" stroke="currentColor" strokeOpacity=".28" strokeDasharray="2 6" />
+        {nodes.map((node) => (
+          <circle key={`n-${node.name}`} cx={node.x} cy={node.y} r={node.r} fill="currentColor" fillOpacity=".92" />
+        ))}
+        {nodes
+          .filter((node) => node.labelled)
+          .map((node) => (
+            <text key={`t-${node.name}`} x={node.x} y={node.y - node.r - 7} textAnchor="middle" className="oss-map__label">
+              {node.name}
+            </text>
+          ))}
+      </svg>
+      <figcaption>{tl({ es: "Cada punto es un proyecto; el tamaño, cuántos PRs.", en: "Each dot is a project; its size is how many PRs." })}</figcaption>
+    </figure>
+  );
+}
+
+/** Mundo open source: PRs mergeados en repos de otras personas, agrupados por proyecto.
+ *
+ * coreografía: el hero entra junto con la red, y cada sistema (proyecto) se
+ * suma al scroll con su lista de PRs ya armada.
+ */
+function OpenSourceJourney({ project }: { project: Project }) {
+  const { tl, lang } = useI18n();
+  const es = lang === "es";
+
+  const indexEntries: IndexEntry[] = OPEN_SOURCE_PROJECTS.map((entry) => ({
+    id: `oss-${entry.repo.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}`,
+    label: entry.name,
+    meta: `${entry.prs.length} PRs`,
+  }));
+
+  const ossIntro = (root: HTMLElement) => {
+    const q = <T extends Element>(sel: string) => root.querySelector<T>(sel);
+    revealIntro(".oss-hero__copy > *", { trigger: q(".oss-hero")!, y: 24, stagger: 0.09 });
+    revealIntro(".oss-map", { trigger: q(".oss-hero")!, y: 16, stagger: 0 });
+  };
+
+  const ref = useScrollScene((root) => {
+    const q = <T extends Element>(sel: string) => root.querySelector<T>(sel);
+    revealStagger(".oss-system", { trigger: q(".oss-catalog")!, y: 22, stagger: 0.06 });
+    revealStagger(".oss-shared__head > *, .oss-shared__repo, .oss-class", {
+      trigger: q(".oss-shared")!,
+      y: 20,
+      stagger: 0.07,
+    });
+    revealStagger(".planet-nav__side, .planet-nav__orbit", {
+      trigger: q(".planet-nav")!,
+      y: 16,
+      stagger: 0.08,
+      start: "top 95%",
+    });
+  }, ossIntro);
+
+  return (
+    <article
+      ref={ref}
+      className="oss-page"
+      style={{ "--planet": project.planet.atmoA, "--planet-2": project.planet.atmoB } as React.CSSProperties}
+    >
+      <StoryBack />
+
+      <header className="oss-hero">
+        <div className="oss-hero__copy">
+          <p className="hud-kicker">
+            {tl({ es: "CONTRIBUCIONES · PULL REQUESTS MERGEADOS", en: "CONTRIBUTIONS · MERGED PULL REQUESTS" })}
+          </p>
+          <h1>{tl({ es: "Código mío que ya corre en repos de otros.", en: "My code, already running in other people's repos." })}</h1>
+          <p className="oss-lede">
+            {tl({
+              es: "Arreglos chicos, con test y sin ruido, en herramientas que uso todos los días. Cada PR de esta lista está mergeado: el link abre el cambio real, con su discusión y quién lo aprobó.",
+              en: "Small fixes, with tests and no noise, in tools I use every day. Every PR here is merged: the link opens the real change, its discussion and who approved it.",
+            })}
+          </p>
+          <dl className="oss-stats">
+            <div>
+              <dt>{tl({ es: "PRs mergeados", en: "Merged PRs" })}</dt>
+              <dd>{OPEN_SOURCE_TOTAL_PRS}</dd>
+            </div>
+            <div>
+              <dt>{tl({ es: "Repos", en: "Repos" })}</dt>
+              <dd>{OPEN_SOURCE_TOTALS.repos}</dd>
+            </div>
+            <div>
+              <dt>{tl({ es: "Proyectos open source", en: "Open source projects" })}</dt>
+              <dd>{OPEN_SOURCE_TOTALS.projects}</dd>
+            </div>
+          </dl>
+        </div>
+        <ContributionMap tl={tl} />
+      </header>
+
+      <section className="oss-catalog" aria-labelledby="oss-catalog-title">
+        <h2 id="oss-catalog-title" className="sr-only">
+          {tl({ es: "Proyectos y sus pull requests mergeados", en: "Projects and their merged pull requests" })}
+        </h2>
+        {OPEN_SOURCE_PROJECTS.map((entry, index) => {
+          const id = `oss-${entry.repo.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}`;
+          return (
+            <article className="oss-system" id={id} key={entry.repo}>
+              <header className="oss-system__head">
+                <span className="oss-system__index">{pad(index + 1)}</span>
+                <div className="oss-system__title">
+                  <h3>
+                    <a href={entry.url} target="_blank" rel="noreferrer">
+                      {entry.repo}
+                    </a>
+                  </h3>
+                  <p>{tl(entry.summary)}</p>
+                </div>
+                <div className="oss-system__meta">
+                  <span className="oss-system__count">{entry.prs.length} PRs</span>
+                  <span>{entry.language}</span>
+                  <span>{compactStars(entry.stars)} ★</span>
+                </div>
+              </header>
+              <ul className="oss-prs">
+                {entry.prs.map((pr) => (
+                  <MergedPr key={pr.url} pr={pr} es={es} />
+                ))}
+              </ul>
+            </article>
+          );
+        })}
+      </section>
+
+      <section className="oss-shared" aria-labelledby="oss-shared-title">
+        <div className="oss-shared__head">
+          <p className="hud-kicker">{tl({ es: "TAMBIÉN · PROYECTOS COMPARTIDOS", en: "ALSO · SHARED PROJECTS" })}</p>
+          <h2 id="oss-shared-title">{tl({ es: "Fuera de las bibliotecas.", en: "Beyond the libraries." })}</h2>
+          <p>
+            {tl({
+              es: "Trabajo sostenido en proyectos de otras personas que no son una librería: la web de una fundación y los trabajos de la facultad.",
+              en: "Sustained work in other people's projects that aren't a library: a foundation's site and university coursework.",
+            })}
+          </p>
+        </div>
+
+        {SHARED_REPOS.map((entry) => (
+          <article className="oss-shared__repo" key={entry.repo}>
+            <header>
+              <h3>
+                <a href={entry.url} target="_blank" rel="noreferrer">
+                  {entry.name}
+                </a>
+              </h3>
+              <span className="oss-system__count">{entry.prs} PRs</span>
+            </header>
+            <p>{tl(entry.summary)}</p>
+            <ul className="oss-prs">
+              {entry.highlights.map((pr) => (
+                <MergedPr key={pr.url} pr={pr} es={es} />
+              ))}
+            </ul>
+            <a className="story-link" href={entry.allPrsUrl} target="_blank" rel="noreferrer">
+              {tl({ es: `Ver los ${entry.prs} PRs`, en: `See all ${entry.prs} PRs` })} ↗
+            </a>
+          </article>
+        ))}
+
+        <div className="oss-class">
+          <h3>{tl({ es: "Facultad y proyectos de compañeros", en: "University and classmates' projects" })}</h3>
+          <p>
+            {tl({
+              es: `${OPEN_SOURCE_TOTALS.classPrs} PRs mergeados en ${CLASS_REPOS.length} repos de trabajos en equipo.`,
+              en: `${OPEN_SOURCE_TOTALS.classPrs} merged PRs across ${CLASS_REPOS.length} team coursework repos.`,
+            })}
+          </p>
+          <ul>
+            {CLASS_REPOS.map((entry) => (
+              <li key={entry.repo}>
+                <a href={entry.url} target="_blank" rel="noreferrer">
+                  {entry.name}
+                </a>
+                <span>{entry.prs}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <PlanetNav slug="open-source" />
       <EntryIndex entries={indexEntries} />
     </article>
   );

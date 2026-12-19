@@ -1,4 +1,5 @@
 import type { Localized } from "./cv";
+import { OPEN_SOURCE_PROJECTS } from "./openSource";
 import { WORLDS, type PlanetSpec } from "./worlds";
 
 export type { PlanetSpec } from "./worlds";
@@ -519,6 +520,25 @@ const DETAILS: Record<string, ProjectDetail> = {
         category: { es: "Proyectos Académicos UTN-FRT", en: "UTN-FRT Academic Projects" },
       },
     ],
+  },
+
+  "open-source": {
+    description: {
+      es: "Pull requests mergeados en proyectos de otras personas: xstate, Cap, Wox, nsjail, c-ares, json-c, disgo, Shaken Fist, utn-mcp y más. Arreglos chicos, con test, en herramientas que uso todos los días.",
+      en: "Merged pull requests in other people's projects: xstate, Cap, Wox, nsjail, c-ares, json-c, disgo, Shaken Fist, utn-mcp and more. Small fixes, with tests, in tools I use every day.",
+    },
+    stack: ["TypeScript", "Rust", "Go", "C / C++", "Python"],
+    year: "2026",
+    featured: true,
+    link: "https://github.com/FranprzDev",
+    // Un item por proyecto: la página los dibuja con su propia lista de PRs,
+    // y el markdown y el MCP leen la misma data.
+    items: OPEN_SOURCE_PROJECTS.map((project) => ({
+      name: project.repo,
+      description: project.summary,
+      year: project.latest,
+      link: project.url,
+    })),
   },
 };
 

@@ -140,7 +140,7 @@ function buildServer(origin: string) {
     McpTool.GetProject,
     {
       title: "Project world details",
-      description: `Every entry of one portfolio world (hackathons, courses, personal projects, education) with years, descriptions, stack and links. Requires slug, one of: ${PROJECT_SLUGS.join(", ")}.`,
+      description: `Every entry of one portfolio world (hackathons, courses, personal projects, education, open source) with years, descriptions, stack and links. Requires slug, one of: ${PROJECT_SLUGS.join(", ")}.`,
       inputSchema: {
         slug: z.enum(PROJECT_SLUGS as [string, ...string[]]).describe(`One of: ${PROJECT_SLUGS.join(", ")}.`),
         ...languageInput,

@@ -1198,6 +1198,7 @@ button:focus-visible {
 .arena-page,
 .aula-page,
 .atlas-page,
+.oss-page,
 .dossier-page {
   width: min(100%, 1080px);
   margin-inline: auto;
@@ -1207,6 +1208,7 @@ button:focus-visible {
 .arena-page h1,
 .aula-page h1,
 .atlas-page h1,
+.oss-page h1,
 .dossier-page h1 {
   margin: 0;
   font: 500 clamp(2.5rem, 6.4vw, 4.5rem)/1.02 var(--font-heading);
@@ -1834,6 +1836,300 @@ button:focus-visible {
   color: color-mix(in srgb, var(--planet-2) 60%, transparent);
 }
 .dossier-outro > span { font-size: 0.6rem; letter-spacing: 0.2em; }
+
+/* ── /open-source · red de contribuciones ───────────────────────────────── */
+
+.oss-page {
+  --planet: #ff5fa2;
+  --planet-2: #ffd6e8;
+}
+
+.oss-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(1.5rem, 4vw, 3rem);
+  align-items: center;
+  margin-top: 1.75rem;
+}
+.oss-hero__copy > .hud-kicker { color: var(--planet-2); }
+.oss-lede {
+  max-width: 56ch;
+  margin: 1.05rem 0 0;
+  color: var(--muted);
+  font-size: 1.02rem;
+  line-height: 1.75;
+}
+.oss-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(1.2rem, 3vw, 2.4rem);
+  margin: 1.7rem 0 0;
+}
+.oss-stats div { display: grid; gap: 0.35rem; }
+.oss-stats dt {
+  color: color-mix(in srgb, var(--planet-2) 62%, transparent);
+  font: 600 0.6rem/1.2 ui-monospace, monospace;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.oss-stats dd {
+  margin: 0;
+  color: #fff;
+  font: 500 clamp(1.9rem, 4vw, 2.7rem)/1 var(--font-heading);
+  letter-spacing: -0.03em;
+}
+
+/* Red de contribuciones del hero: decorado, la lista de abajo es el dato. */
+.oss-map {
+  margin: 0;
+  color: var(--planet);
+  text-align: center;
+}
+.oss-map svg {
+  display: block;
+  width: 100%;
+  max-width: 360px;
+  margin-inline: auto;
+  overflow: visible;
+  filter: drop-shadow(0 0 18px color-mix(in srgb, var(--planet) 26%, transparent));
+}
+.oss-map__label {
+  fill: var(--planet-2);
+  font: 600 9px/1 ui-monospace, monospace;
+  letter-spacing: 0.06em;
+}
+.oss-map figcaption {
+  margin-top: 0.35rem;
+  color: color-mix(in srgb, var(--planet-2) 55%, transparent);
+  font: 500 0.62rem/1.5 ui-monospace, monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.oss-catalog {
+  display: grid;
+  gap: 1rem;
+  padding-top: clamp(2rem, 5vw, 3rem);
+}
+
+.oss-system {
+  padding: 1.15rem clamp(1rem, 2.4vw, 1.4rem) 1.3rem;
+  border: 1px solid rgba(255, 150, 190, 0.14);
+  border-radius: 1rem;
+  background: linear-gradient(160deg, rgba(38, 10, 26, 0.7), rgba(10, 6, 13, 0.74) 62%);
+  transition: border-color 200ms ease-out;
+}
+@media (hover: hover) and (pointer: fine) {
+  .oss-system:hover { border-color: color-mix(in srgb, var(--planet) 34%, transparent); }
+}
+.oss-system__head {
+  display: grid;
+  grid-template-columns: 2.2rem minmax(0, 1fr) auto;
+  gap: clamp(0.7rem, 2vw, 1.3rem);
+  align-items: start;
+}
+.oss-system__index {
+  color: color-mix(in srgb, var(--planet-2) 60%, transparent);
+  font: 600 0.66rem/1.6 ui-monospace, monospace;
+  letter-spacing: 0.12em;
+}
+.oss-system__title h3 {
+  margin: 0;
+  font: 500 clamp(1.15rem, 2.2vw, 1.45rem)/1.2 var(--font-heading);
+  letter-spacing: -0.01em;
+}
+.oss-system__title h3 a {
+  color: #fdf6fa;
+  text-decoration: none;
+  transition: color 160ms ease-out;
+}
+.oss-system__title h3 a:hover { color: var(--planet-2); }
+.oss-system__title p {
+  max-width: 58ch;
+  margin: 0.4rem 0 0;
+  color: #cdc4d4;
+  font-size: 0.88rem;
+  line-height: 1.65;
+}
+.oss-system__meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.4rem 0.75rem;
+  color: color-mix(in srgb, var(--planet-2) 55%, transparent);
+  font: 600 0.62rem/1 ui-monospace, monospace;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.oss-system__count {
+  padding: 0.28rem 0.6rem;
+  border: 1px solid color-mix(in srgb, var(--planet) 42%, transparent);
+  border-radius: 999px;
+  color: var(--planet-2);
+}
+
+.oss-prs {
+  margin: 0.95rem 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid rgba(255, 170, 205, 0.12);
+}
+.oss-prs a {
+  display: grid;
+  grid-template-columns: 4.4rem minmax(0, 1fr) 6.2rem 1rem;
+  gap: clamp(0.5rem, 1.6vw, 1rem);
+  align-items: baseline;
+  padding: 0.62rem 0.35rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  text-decoration: none;
+  transition: background 160ms ease-out, transform 160ms ease-out;
+}
+.oss-prs li:last-child a { border-bottom: 0; }
+@media (hover: hover) and (pointer: fine) {
+  .oss-prs a:hover { background: color-mix(in srgb, var(--planet) 9%, transparent); transform: translateX(2px); }
+  .oss-prs a:hover .oss-pr__title { color: #fff; }
+  .oss-prs a:hover .oss-pr__arrow { opacity: 1; transform: translate(1px, -1px); }
+}
+.oss-pr__num {
+  color: color-mix(in srgb, var(--planet-2) 78%, transparent);
+  font: 600 0.72rem/1.5 ui-monospace, monospace;
+}
+.oss-pr__title {
+  color: #e6e0eb;
+  font-size: 0.87rem;
+  line-height: 1.5;
+  transition: color 160ms ease-out;
+}
+.oss-pr__date {
+  color: color-mix(in srgb, var(--planet-2) 48%, transparent);
+  font: 500 0.66rem/1.5 ui-monospace, monospace;
+  text-align: right;
+  white-space: nowrap;
+}
+.oss-pr__arrow {
+  color: var(--planet);
+  font-size: 0.8rem;
+  opacity: 0.45;
+  transition: opacity 160ms ease-out, transform 160ms ease-out;
+}
+
+.oss-shared {
+  padding-top: clamp(2.2rem, 5vw, 3.2rem);
+  margin-top: clamp(2.2rem, 5vw, 3.2rem);
+  border-top: 1px solid rgba(255, 170, 205, 0.14);
+}
+.oss-shared__head > .hud-kicker { color: var(--planet-2); }
+.oss-shared__head h2 {
+  margin: 0.55rem 0 0;
+  font: 500 clamp(1.8rem, 3.6vw, 2.6rem)/1.1 var(--font-heading);
+  letter-spacing: -0.02em;
+}
+.oss-shared__head p {
+  max-width: 62ch;
+  margin: 0.7rem 0 0;
+  color: var(--muted);
+  line-height: 1.7;
+}
+.oss-shared__repo {
+  margin-top: 1.4rem;
+  padding: 1.15rem clamp(1rem, 2.4vw, 1.4rem) 1.2rem;
+  border: 1px solid rgba(255, 150, 190, 0.14);
+  border-left: 3px solid var(--planet);
+  border-radius: 1rem;
+  background: linear-gradient(140deg, rgba(34, 12, 26, 0.66), rgba(9, 6, 12, 0.72));
+}
+.oss-shared__repo header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+.oss-shared__repo h3 {
+  margin: 0;
+  font: 500 clamp(1.1rem, 2.1vw, 1.35rem)/1.2 var(--font-heading);
+}
+.oss-shared__repo h3 a { color: #fdf6fa; text-decoration: none; }
+.oss-shared__repo h3 a:hover { color: var(--planet-2); }
+.oss-shared__repo > p {
+  max-width: 62ch;
+  margin: 0.45rem 0 0;
+  color: #cdc4d4;
+  font-size: 0.9rem;
+  line-height: 1.65;
+}
+.oss-shared__repo .story-link { color: var(--planet-2); }
+
+.oss-class {
+  margin-top: 1.6rem;
+  padding-top: 1.4rem;
+  border-top: 1px dashed rgba(255, 170, 205, 0.16);
+}
+.oss-class h3 {
+  margin: 0;
+  font: 500 1.05rem/1.3 var(--font-heading);
+  color: #f3ecf1;
+}
+.oss-class p {
+  margin: 0.35rem 0 0;
+  color: var(--muted);
+  font-size: 0.86rem;
+  line-height: 1.6;
+}
+.oss-class ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.9rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.oss-class li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.35rem 0.3rem 0.7rem;
+  border: 1px solid rgba(255, 170, 205, 0.16);
+  border-radius: 999px;
+  font-size: 0.78rem;
+}
+.oss-class li a { color: #e6e0eb; text-decoration: none; }
+.oss-class li a:hover { color: var(--planet-2); }
+.oss-class li span {
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--planet) 16%, transparent);
+  color: var(--planet-2);
+  font: 600 0.62rem/1.4 ui-monospace, monospace;
+}
+
+@media (max-width: 900px) {
+  .oss-hero { grid-template-columns: minmax(0, 1fr); }
+  .oss-map svg { max-width: 280px; }
+}
+
+@media (max-width: 640px) {
+  .oss-hero { margin-top: 1.2rem; gap: 1.2rem; }
+  .oss-lede { font-size: 0.96rem; }
+  .oss-stats { gap: 1.1rem 1.6rem; }
+  .oss-system { padding: 1rem 0.95rem 1.1rem; }
+  .oss-system__head { grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
+  .oss-system__index { display: none; }
+  .oss-system__meta { justify-content: flex-start; }
+  .oss-system__title p { font-size: 0.84rem; }
+  .oss-system__meta { font-size: 0.58rem; gap: 0.3rem 0.5rem; }
+  .oss-prs a {
+    grid-template-columns: 3.4rem minmax(0, 1fr) auto;
+    gap: 0.45rem 0.6rem;
+    padding: 0.6rem 0.1rem;
+  }
+  .oss-pr__title { font-size: 0.82rem; }
+  .oss-pr__date { font-size: 0.6rem; }
+  .oss-pr__arrow { display: none; }
+  .oss-class li { font-size: 0.74rem; }
+}
 
 /* ── navegación entre mundos (compartida) ──────────────────────────────── */
 
@@ -2482,10 +2778,18 @@ button:focus-visible {
   --o: 0.92;
   z-index: 2;
 }
-.orbit-select__slot[data-slot="back"] {
+.orbit-select__slot[data-slot="back-right"] {
+  --x: calc(var(--rx) * 0.5);
   --y: calc(var(--ry) * -1);
-  --s: 0.26;
-  --o: 0.55;
+  --s: 0.3;
+  --o: 0.62;
+  z-index: 1;
+}
+.orbit-select__slot[data-slot="back-left"] {
+  --x: calc(var(--rx) * -0.5);
+  --y: calc(var(--ry) * -1);
+  --s: 0.3;
+  --o: 0.62;
   z-index: 1;
 }
 .orbit-select__lift {
@@ -2726,6 +3030,34 @@ button:focus-visible {
 }
 .orbit-select__orb[data-surface="cratered"] .orbit-select__clouds {
   display: none;
+}
+
+/* Network world: a lit lattice wrapped around the sphere, with junction nodes
+   and a few brighter links. No weather: the clouds layer is off. */
+.orbit-select__orb[data-surface="network"] .orbit-select__map {
+  background-image:
+    radial-gradient(ellipse 2.2% 2.2% at 24% 32%, color-mix(in srgb, var(--tone-2) 92%, #fff) 0 45%, color-mix(in srgb, var(--tone) 55%, transparent) 72%, transparent 100%),
+    radial-gradient(ellipse 1.6% 1.6% at 68% 24%, color-mix(in srgb, var(--tone-2) 85%, #fff) 0 45%, color-mix(in srgb, var(--tone) 50%, transparent) 72%, transparent 100%),
+    radial-gradient(ellipse 1.9% 1.9% at 78% 58%, color-mix(in srgb, var(--tone-2) 88%, #fff) 0 45%, color-mix(in srgb, var(--tone) 55%, transparent) 72%, transparent 100%),
+    radial-gradient(ellipse 1.4% 1.4% at 40% 66%, color-mix(in srgb, var(--tone-2) 80%, #fff) 0 45%, color-mix(in srgb, var(--tone) 45%, transparent) 72%, transparent 100%),
+    radial-gradient(ellipse 1.2% 1.2% at 14% 54%, color-mix(in srgb, var(--tone-2) 75%, #fff) 0 45%, color-mix(in srgb, var(--tone) 45%, transparent) 72%, transparent 100%),
+    radial-gradient(ellipse 1.5% 1.5% at 56% 44%, color-mix(in srgb, var(--tone-2) 70%, #fff) 0 45%, color-mix(in srgb, var(--tone) 45%, transparent) 72%, transparent 100%),
+    repeating-linear-gradient(0deg, color-mix(in srgb, var(--tone) 30%, transparent) 0 0.5%, transparent 0.5% 12.5%),
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--tone) 26%, transparent) 0 0.5%, transparent 0.5% 12.5%),
+    radial-gradient(ellipse 40% 26% at 30% 24%, color-mix(in srgb, var(--tone) 30%, transparent), transparent 100%),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--tone-deep) 70%, #000) 0%,
+      color-mix(in srgb, var(--tone) 26%, var(--tone-deep)) 22%,
+      var(--tone-deep) 46%,
+      color-mix(in srgb, var(--tone) 18%, var(--tone-deep)) 68%,
+      color-mix(in srgb, var(--tone-deep) 70%, #000) 100%
+    );
+}
+.orbit-select__orb[data-surface="network"] .orbit-select__clouds {
+  background-image:
+    radial-gradient(ellipse 22% 2% at 34% 38%, rgba(255, 255, 255, 0.14), transparent 100%),
+    radial-gradient(ellipse 18% 1.6% at 72% 74%, rgba(255, 255, 255, 0.1), transparent 100%);
 }
 
 /* Ring: one tilted ellipse drawn twice; the back copy keeps its upper half
