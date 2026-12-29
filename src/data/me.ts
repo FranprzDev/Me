@@ -104,8 +104,8 @@ export const ME = {
   about: {
     title: { es: "Quién soy", en: "Who I am" },
     lead: {
-      es: "Francisco Miguel Perez, estudiante avanzado de Ingeniería en Sistemas de Información en la UTN-FRT. Casi tres años en la industria, de full-stack a IA aplicada.",
-      en: "Francisco Miguel Perez, final-year Information Systems Engineering student at UTN-FRT. Nearly three years in industry, from full-stack to applied AI.",
+      es: "Francisco Miguel Perez, estudiante avanzado de Ingeniería en Sistemas de Información en la UTN-FRT. Casi cuatro años en la industria, de full-stack a IA aplicada.",
+      en: "Francisco Miguel Perez, final-year Information Systems Engineering student at UTN-FRT. Almost four years in industry, from full-stack to applied AI.",
     },
     body: {
       es: "Hoy trabajo con LangChain, LangGraph, tool calling y RAG. También enseño: diseñé y di un curso de 20 horas de automatización con n8n para el Poder Judicial de Tucumán. Español nativo, inglés fluido.",

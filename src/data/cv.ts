@@ -67,8 +67,8 @@ export const CV: CV = {
   whatsapp: "5493815412480",
 
   summary: {
-    es: "Estudiante avanzado de Ingeniería en Sistemas de Información con casi 3 años de experiencia en industria. Evolucioné de full-stack a diseñar soluciones de IA aplicada y automatizaciones: sistemas multi-agente, pipelines RAG y workflows que eliminan trabajo repetitivo. Aporto criterio de producto y pensamiento estratégico, además de experiencia liderando cursos técnicos.",
-    en: "Final-year Information Systems Engineering student with nearly three years of industry experience building clean, scalable systems. Evolved from full-stack into applied AI: multi-agent systems, RAG pipelines and workflow automation. Strong product sense and strategic thinking, plus proven experience leading technical courses.",
+    es: "Estudiante avanzado de Ingeniería en Sistemas de Información con casi cuatro años de experiencia en industria. Evolucioné de full-stack a diseñar soluciones de IA aplicada y automatizaciones: sistemas multi-agente, pipelines RAG y workflows que eliminan trabajo repetitivo. Aporto criterio de producto y pensamiento estratégico, además de experiencia liderando cursos técnicos.",
+    en: "Final-year Information Systems Engineering student with almost four years of industry experience building clean, scalable systems. Evolved from full-stack into applied AI: multi-agent systems, RAG pipelines and workflow automation. Strong product sense and strategic thinking, plus proven experience leading technical courses.",
   },
 
   highlights: [
