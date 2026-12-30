@@ -22,8 +22,8 @@ export const MCP_SERVER_INFO = { name: "francisco-perez-portfolio", version: "1.
 /** Protocol revision the server is built and tested against. */
 export const MCP_PROTOCOL_VERSION = "2025-06-18";
 
-/** Path of the Streamable HTTP endpoint. */
-export const MCP_ENDPOINT_PATH = "/api/mcp";
+/** Path of the Streamable HTTP endpoint (shared with the discovery Link header). */
+export { MCP_ENDPOINT_PATH } from "../discovery";
 
 /** Every tool, in the order the docs list them. */
 export const MCP_TOOLS: McpTool[] = Object.values(McpTool);

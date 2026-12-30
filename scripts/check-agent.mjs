@@ -11,7 +11,19 @@ import { cvDriveDownloadUrl } from "./cv-pdf-shared.mjs";
  */
 const baseUrl = (process.env.PORTFOLIO_URL || "http://localhost:3000").replace(/\/$/, "");
 
-const home = await (await fetch(baseUrl)).text();
+const homeResponse = await fetch(baseUrl);
+assert.equal(homeResponse.status, 200);
+const linkHeader = homeResponse.headers.get("link") ?? "";
+for (const expected of [
+  '</.well-known/agent-card.json>; rel="agent-card"; type="application/json"',
+  '</.well-known/mcp/server-card.json>; rel="mcp-server-card"; type="application/json"',
+  '</llms.txt>; rel="llms-txt"; type="text/plain"',
+  '</index.md>; rel="alternate"; type="text/markdown"',
+  '</api/mcp>; rel="mcp-server"',
+]) {
+  assert.ok(linkHeader.includes(expected), `Home Link header announces ${expected}`);
+}
+const home = await homeResponse.text();
 assert.match(home, /href="\/for-agents"/, "Home links to the MCP how-to page");
 assert.doesNotMatch(home, /href="\/for-recruiters"/);
 
@@ -29,6 +41,52 @@ assert.doesNotMatch(agentsHtml, /EmbeddingGemma|Qwen/);
 
 const card = await (await fetch(`${baseUrl}/.well-known/agent-card.json`)).json();
 assert.equal(card.url, `${baseUrl}/api/mcp`, "Agent card points to the MCP server");
+
+const legacyCardResponse = await fetch(`${baseUrl}/.well-known/agent.json`);
+assert.equal(legacyCardResponse.status, 200, "Legacy agent card alias is served");
+assert.match(legacyCardResponse.headers.get("content-type") ?? "", /^application\/json/, "Legacy agent card is JSON");
+assert.deepEqual(await legacyCardResponse.json(), card, "/.well-known/agent.json mirrors /.well-known/agent-card.json");
+
+const serverCardResponse = await fetch(`${baseUrl}/.well-known/mcp/server-card.json`);
+assert.equal(serverCardResponse.status, 200, "MCP server card is served");
+assert.match(serverCardResponse.headers.get("content-type") ?? "", /^application\/json/, "MCP server card is JSON");
+const serverCard = await serverCardResponse.json();
+assert.equal(serverCard.name, "francisco-perez-portfolio", "MCP server card names the server");
+assert.equal(serverCard.version, card.mcp.serverInfo.version, "MCP server card carries the server version");
+assert.ok(serverCard.description, "MCP server card has a description");
+assert.equal(serverCard.endpoint, `${baseUrl}/api/mcp`, "MCP server card points to /api/mcp");
+assert.equal(serverCard.transport, "streamable-http");
+assert.equal(serverCard.remotes[0].type, "streamable-http");
+assert.equal(serverCard.remotes[0].url, `${baseUrl}/api/mcp`);
+assert.equal(serverCard.protocolVersion, card.mcp.protocolVersion, "MCP server card and agent card share the protocol version");
+assert.deepEqual(serverCard.capabilities, { tools: { listChanged: false } }, "MCP server card states the capabilities the server registers");
+assert.deepEqual(serverCard.resources, [], "The server registers no resources");
+assert.deepEqual(serverCard.prompts, [], "The server registers no prompts");
+assert.deepEqual(
+  serverCard.tools.map((tool) => tool.name).sort(),
+  [...card.mcp.tools].sort(),
+  "MCP server card lists the same tools as the agent card"
+);
+assert.ok(serverCard.tools.every((tool) => typeof tool.description === "string" && tool.description.length > 0), "Every tool on the server card has a description");
+
+const descriptorResponse = await fetch(`${baseUrl}/.well-known/mcp.json`);
+assert.equal(descriptorResponse.status, 200, "MCP descriptor is served");
+assert.match(descriptorResponse.headers.get("content-type") ?? "", /^application\/json/, "MCP descriptor is JSON");
+const descriptor = await descriptorResponse.json();
+assert.equal(descriptor.endpoint, `${baseUrl}/api/mcp`, "MCP descriptor points to /api/mcp");
+assert.equal(descriptor.serverCard, `${baseUrl}/.well-known/mcp/server-card.json`, "MCP descriptor links the server card");
+assert.equal(descriptor.agentCard, `${baseUrl}/.well-known/agent-card.json`, "MCP descriptor links the agent card");
+assert.equal(descriptor.transport, "streamable-http");
+assert.equal(descriptor.version, card.mcp.serverInfo.version);
+
+for (const path of ["/me", "/for-agents", "/notes"]) {
+  const page = await fetch(`${baseUrl}${path}`);
+  assert.equal(page.status, 200, `${path} answers 200`);
+  await page.arrayBuffer();
+  const pageLinks = page.headers.get("link") ?? "";
+  assert.ok(pageLinks.includes('rel="agent-card"'), `${path} announces the agent card in its Link header`);
+  assert.ok(pageLinks.includes('rel="mcp-server-card"'), `${path} announces the MCP server card in its Link header`);
+}
 
 const legacyA2A = await fetch(`${baseUrl}/api/agent`, { method: "POST", body: "{}" });
 assert.equal(legacyA2A.status, 404, "The old A2A endpoint is gone");
@@ -261,7 +319,7 @@ assert.equal(llmsFull.status, 200, "llms-full.txt is served");
 const llmsFullText = await llmsFull.text();
 assert.ok(llmsFullText.includes("## Merged pull requests"), "llms-full.txt carries the merged pull requests");
 
-for (const [surface, text] of [["home", home], ["/for-agents", agentsHtml], ["agent card", JSON.stringify(card)], ["llms.txt", llmsText]]) {
+for (const [surface, text] of [["home", home], ["/for-agents", agentsHtml], ["agent card", JSON.stringify(card)], ["MCP server card", JSON.stringify(serverCard)], ["MCP descriptor", JSON.stringify(descriptor)], ["llms.txt", llmsText]]) {
   assert.equal(privateClientMentions(text), 0, `${surface} names no private client`);
 }
 

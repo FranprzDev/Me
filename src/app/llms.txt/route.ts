@@ -30,7 +30,7 @@ export function GET(request: Request) {
     "",
     "## MCP server",
     "",
-    `Public, read-only MCP server (Streamable HTTP, no authentication) at ${endpoint}. Setup for Claude, ChatGPT, Cursor and VS Code: ${origin}/for-agents. Agent card: ${origin}/.well-known/agent-card.json. Tools that return text take an optional language ('en' default, or 'es').`,
+    `Public, read-only MCP server (Streamable HTTP, no authentication) at ${endpoint}. Setup for Claude, ChatGPT, Cursor and VS Code: ${origin}/for-agents. Agent card: ${origin}/.well-known/agent-card.json. MCP server card: ${origin}/.well-known/mcp/server-card.json. Tools that return text take an optional language ('en' default, or 'es').`,
     "",
     ...MCP_TOOLS.map((tool) => `- ${tool}: ${MCP_TOOL_SUMMARIES[tool]}`),
     "",
