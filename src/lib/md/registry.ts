@@ -146,6 +146,8 @@ function renderForAgents(origin: string): string {
     `- [llms-full.txt](${absolute(origin, "/llms-full.txt")})`,
     `- [ai.txt](${absolute(origin, "/ai.txt")})`,
     `- [Agent card](${absolute(origin, "/.well-known/agent-card.json")})`,
+    `- [MCP server card](${absolute(origin, "/.well-known/mcp/server-card.json")})`,
+    `- [MCP descriptor](${absolute(origin, "/.well-known/mcp.json")})`,
     "",
   ];
   return lines.join("\n");

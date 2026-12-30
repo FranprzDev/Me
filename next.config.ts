@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import path from "node:path";
+import { DISCOVERY_LINK_HEADER, DISCOVERY_PAGES } from "./src/lib/discovery";
 
 const nextConfig: NextConfig = {
   // Fija la raíz del workspace en este proyecto (evita que Turbopack tome
@@ -43,6 +44,13 @@ const nextConfig: NextConfig = {
   // not content-hashed, so they get a long but revalidating cache instead.
   async headers() {
     return [
+      // Discovery links (agent card, MCP server card, llms.txt, markdown home,
+      // MCP endpoint) on the main HTML pages. Paths come from src/lib/discovery,
+      // the same constants the routes serve.
+      ...DISCOVERY_PAGES.map((source) => ({
+        source,
+        headers: [{ key: "Link", value: DISCOVERY_LINK_HEADER }],
+      })),
       {
         source: "/me/:file*",
         headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" }],
