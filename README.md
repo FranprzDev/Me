@@ -45,7 +45,7 @@ the site renders. Tools (each accepts `language: "en" | "es"`, default `en`,
 except `get_contact`):
 
 - `get_profile` — name, title, location, summary, highlights and links
-- `get_contact` — email, LinkedIn, GitHub and WhatsApp
+- `get_contact` — email, LinkedIn, GitHub, WhatsApp and the Cal.com booking link
 - `get_experience` — roles, organizations, periods and stack, newest first
 - `get_cv` — profile, experience, education and certifications, plus the PDF link
 - `list_projects` — portfolio worlds with slug, title and page URL

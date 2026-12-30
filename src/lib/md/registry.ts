@@ -67,6 +67,7 @@ function renderHome(origin: string): string {
     `- Email: ${contact().email}`,
     `- LinkedIn: ${contact().linkedin}`,
     `- GitHub: ${contact().github}`,
+    `- Book a call (30 min): ${contact().booking}`,
     `- [About and experience](${absolute(origin, "/me")})`,
     "",
   ];
@@ -123,6 +124,7 @@ Stack: ${role.stack.join(", ")}`
     `- Email: ${ME.email}`,
     `- LinkedIn: ${ME.linkedin}`,
     `- GitHub: ${ME.github}`,
+    `- Book a call (30 min): ${ME.booking}`,
     "",
   ];
   return lines.join("\n");

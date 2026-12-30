@@ -36,6 +36,8 @@ export const ME = {
   email: CV.email,
   linkedin: CV.linkedin,
   github: CV.github,
+  booking: CV.booking,
+  bookingCta: { es: "Agendar llamada (30 min)", en: "Book a call (30 min)" },
 
   hero: {
     title: {

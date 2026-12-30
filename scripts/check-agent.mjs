@@ -65,6 +65,7 @@ assert.ok(project.entries.some((entry) => entry.name.startsWith("ExoGames")), "R
 
 const contact = JSON.parse((await rpc("tools/call", { name: "get_contact", arguments: {} })).content[0].text);
 assert.equal(contact.email, "franciscoperezdeveloper@gmail.com");
+assert.equal(contact.booking, "https://cal.com/franprzdev", "get_contact links the Cal.com booking page");
 
 // CV versions: the source of truth is the CvVariant enum the /cv pages are built from.
 const typesSource = await readFile(new URL("../src/content/cv/types.ts", import.meta.url), "utf8");
@@ -249,6 +250,7 @@ assert.equal(llms.status, 200, "llms.txt is served");
 assert.match(llms.headers.get("content-type") ?? "", /^text\/plain/);
 const llmsText = await llms.text();
 assert.ok(llmsText.includes(`${baseUrl}/api/mcp`), "llms.txt points to the MCP endpoint");
+assert.ok(llmsText.includes("https://cal.com/franprzdev"), "llms.txt links the Cal.com booking page");
 for (const name of names) assert.ok(llmsText.includes(`- ${name}:`), `llms.txt lists ${name}`);
 for (const version of (await callJson("list_cv_versions", { language: "en" })).versions) {
   assert.ok(llmsText.includes(version.pdf_url), `llms.txt links the ${version.id} PDF`);

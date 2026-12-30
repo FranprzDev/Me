@@ -143,6 +143,16 @@ html:has(.me-root) body {
     color 0.32s var(--me-ease-out),
     box-shadow 0.32s var(--me-ease-out);
 }
+.me-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem;
+  margin-top: 2.2rem;
+}
+.me-pills .me-pill {
+  margin-top: 0;
+}
 @media (hover: hover) and (pointer: fine) {
   .me-pill:hover {
   transform: translateY(-2px);

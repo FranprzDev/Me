@@ -51,6 +51,7 @@ export function GET(request: Request) {
     `- Email: ${channels.email}`,
     `- LinkedIn: ${channels.linkedin}`,
     `- GitHub: ${channels.github}`,
+    `- Book a call (30 min): ${channels.booking}`,
     "",
   ];
 

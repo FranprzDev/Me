@@ -73,6 +73,7 @@ export function profile(language: Language, origin: string) {
       cv_pdf: absoluteResource(origin, primaryCvPdfPath(cvLocale(language))),
       github: CV.github,
       linkedin: CV.linkedin,
+      booking: CV.booking,
     },
   };
 }
@@ -83,6 +84,7 @@ export function contact() {
     linkedin: CV.linkedin,
     github: CV.github,
     whatsapp: `https://wa.me/${CV.whatsapp}`,
+    booking: CV.booking,
     timezone: CV.timezone,
   };
 }
