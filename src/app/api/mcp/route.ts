@@ -69,7 +69,7 @@ function buildServer(origin: string) {
     McpTool.GetProfile,
     {
       title: "Profile",
-      description: "Name, title, location, timezone, summary, highlights and main links (site, primary CV PDF, GitHub, LinkedIn).",
+      description: "Name, title, location, timezone, summary, highlights and main links (site, primary CV PDF, GitHub, LinkedIn, booking).",
       inputSchema: languageInput,
       annotations: readOnly,
     },
@@ -80,7 +80,7 @@ function buildServer(origin: string) {
     McpTool.GetContact,
     {
       title: "Contact",
-      description: "Public contact channels: email, LinkedIn, GitHub and WhatsApp, plus his timezone. Takes no arguments.",
+      description: "Public contact channels: email, LinkedIn, GitHub, WhatsApp and the Cal.com booking page (30-minute calls), plus his timezone. Takes no arguments.",
       annotations: readOnly,
     },
     async () => json(contact())

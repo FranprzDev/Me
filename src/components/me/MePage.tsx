@@ -69,9 +69,14 @@ function Hero() {
           <p className="me-hero-body">{tl(ME.hero.body)}</p>
         </MeReveal>
         <MeReveal delay={220}>
-          <a className="me-pill me-pill-light" href={`mailto:${ME.email}`}>
-            {tl(ME.hero.cta)}
-          </a>
+          <div className="me-pills">
+            <a className="me-pill me-pill-light" href={`mailto:${ME.email}`}>
+              {tl(ME.hero.cta)}
+            </a>
+            <a className="me-pill me-pill-ghost" href={ME.booking} target="_blank" rel="noopener noreferrer">
+              {tl(ME.bookingCta)}
+            </a>
+          </div>
         </MeReveal>
       </div>
     </section>
@@ -262,9 +267,14 @@ function ClosingCta() {
           <p className="me-hero-body">{tl(ME.cta.body)}</p>
         </MeReveal>
         <MeReveal delay={180}>
-          <a className="me-pill me-pill-light" href={`mailto:${ME.email}`}>
-            {tl(ME.cta.button)}
-          </a>
+          <div className="me-pills">
+            <a className="me-pill me-pill-light" href={`mailto:${ME.email}`}>
+              {tl(ME.cta.button)}
+            </a>
+            <a className="me-pill me-pill-ghost" href={ME.booking} target="_blank" rel="noopener noreferrer">
+              {tl(ME.bookingCta)}
+            </a>
+          </div>
         </MeReveal>
       </div>
       <footer className="me-wrap me-footer">

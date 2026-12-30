@@ -42,7 +42,7 @@ export function homeStructuredData() {
         award: "NASA Space Apps Challenge 2024 — National winner (Argentina), ExoGames",
         knowsAbout: ["AI agents", "Multi-agent systems", "RAG pipelines", "LangChain", "LangGraph", "n8n", "Next.js", "TypeScript", "Node.js", "Python"],
         knowsLanguage: ["es", "en"],
-        sameAs: [CV.github, CV.linkedin, "https://x.com/fprzdev"],
+        sameAs: [CV.github, CV.linkedin, "https://x.com/fprzdev", CV.booking],
         subjectOf: {
           "@type": "DigitalDocument",
           name: "CV (PDF)",

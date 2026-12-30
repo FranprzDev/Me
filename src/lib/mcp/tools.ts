@@ -17,7 +17,7 @@ export enum McpTool {
 }
 
 /** Server identity reported by initialize and repeated in the agent card. */
-export const MCP_SERVER_INFO = { name: "francisco-perez-portfolio", version: "1.4.0" } as const;
+export const MCP_SERVER_INFO = { name: "francisco-perez-portfolio", version: "1.5.0" } as const;
 
 /** Protocol revision the server is built and tested against. */
 export const MCP_PROTOCOL_VERSION = "2025-06-18";
@@ -30,7 +30,7 @@ export const MCP_TOOLS: McpTool[] = Object.values(McpTool);
 
 export const MCP_TOOL_SUMMARIES: Record<McpTool, string> = {
   [McpTool.GetProfile]: "Name, title, location, summary, highlights and links.",
-  [McpTool.GetContact]: "Email, LinkedIn, GitHub and WhatsApp.",
+  [McpTool.GetContact]: "Email, LinkedIn, GitHub, WhatsApp and a Cal.com booking link.",
   [McpTool.GetExperience]: "Work experience with periods and stack.",
   [McpTool.ListCvVersions]:
     "The CV versions the site publishes (one per kind of role), each with its headline, page URL and PDF URL. Call it to pick the right CV for a role.",

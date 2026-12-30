@@ -7,7 +7,7 @@ import { useI18n } from "@/lib/i18n";
 
 /**
  * Contactos como CONSTELACIONES clickeables. En vez de tarjetas de vidrio, cada
- * medio (Email · LinkedIn · WhatsApp) es su palabra escrita en estrellas (la
+ * medio (Email · LinkedIn · WhatsApp · Cal.com) es su palabra escrita en estrellas (la
  * misma "fuente de trazos" que dibuja CHARLEMOS), envuelta en un <a> real:
  * accesible, responsive y sin depender del canvas 3D (que está detrás con
  * pointer-events:none). Al pasar el mouse, la constelación se enciende.
@@ -89,12 +89,14 @@ export function ContactConstellations() {
       color: "#e9c270",
       href: `mailto:${CV.email}`,
       aria: `Email: ${CV.email}`,
+      label: CV.email,
     },
     {
       word: "LINKEDIN",
       color: "#a8c4ff",
       href: CV.linkedin,
       aria: "LinkedIn: in/franprzdev",
+      label: "in/franprzdev",
       external: true,
     },
     {
@@ -102,6 +104,15 @@ export function ContactConstellations() {
       color: "#5fd39a",
       href: `https://wa.me/${CV.whatsapp}`,
       aria: lang === "es" ? "WhatsApp: mensaje directo" : "WhatsApp: direct message",
+      label: lang === "es" ? "Mensaje directo" : "Direct message",
+      external: true,
+    },
+    {
+      word: "CAL",
+      color: "#c9a8ff",
+      href: CV.booking,
+      aria: lang === "es" ? "Cal.com: agendar llamada de 30 minutos" : "Cal.com: book a 30-minute call",
+      label: lang === "es" ? "Agendar llamada (30 min)" : "Book a call (30 min)",
       external: true,
     },
   ];
@@ -128,7 +139,7 @@ export function ContactConstellations() {
         >
           <StarWord word={it.word} color={it.color} />
           <span style={{ fontSize: "0.85rem", color: "var(--fg)", maxWidth: "100%", overflowWrap: "anywhere" }}>
-            {it.word === "EMAIL" ? CV.email : it.word === "LINKEDIN" ? "in/franprzdev" : lang === "es" ? "Mensaje directo" : "Direct message"}
+            {it.label}
           </span>
         </a>
       ))}

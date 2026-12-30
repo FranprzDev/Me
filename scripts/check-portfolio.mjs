@@ -548,6 +548,9 @@ async function main() {
       assert.equal(await page.locator("[data-rocket-loader]").count(), 0, "Launch loader shows once per browser session");
       const heading = page.locator("#contact h2");
       assert.equal(await heading.count(), 1, "Contact always has a semantic heading");
+      const booking = page.locator('#contact .contact-constellations a[href="https://cal.com/franprzdev"]');
+      assert.equal(await booking.count(), 1, "Contact links the Cal.com booking page");
+      assert.equal(await booking.getAttribute("target"), "_blank", "Booking link opens in a new tab");
       if (options.isMobile) assert.equal(await page.locator("#contact .contact-title-stars svg").evaluate((el) => el.getBoundingClientRect().width > 100), true, "Contact shows the star title on phones");
       else if (fallback) assert.equal(await heading.evaluate((el) => el.getBoundingClientRect().width > 100), true, "Contact has a visible DOM heading without the 3D title");
       const download = await page.locator("[data-hero-cv]").getAttribute("href");
