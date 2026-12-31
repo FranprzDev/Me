@@ -7,8 +7,10 @@ import { useEffect, type ReactNode } from "react";
  * secciones full-height; cada una ocupa una "zona" del progreso de scroll
  * [0..1] y enciende su constelación al pasar por su centro.
  *
- * Orden de secciones (debe coincidir con page.tsx y con CONSTELLATIONS):
- *   0 Hero · 1 Experiencia · 2 Sobre Mi · 3 Contacto
+ * Orden de las secciones con constelación (debe coincidir con page.tsx y CONSTELLATIONS):
+ *   0 Hero · 1 Experiencia · 2 Proyectos · 3 Contacto
+ * La sección de reserva (#booking) vive entre Proyectos y Contacto y no tiene
+ * constelación: los centros se miden por id, así que no corre ningún índice.
  * El viaje principal vive en la home; las demás rutas quedan fuera de este cálculo.
  */
 export const SECTION_COUNT = 4;

@@ -40,7 +40,7 @@ async function checkPage(page, route, name) {
     }
     await page.screenshot({ path: `${output}/${name}-${route.slice(1) || "home"}.png`, fullPage: true });
     if (route === "/") {
-      for (const id of ["top", "projects", "contact"]) {
+      for (const id of ["top", "projects", "booking", "contact"]) {
         await page.evaluate((section) => window.scrollTo({ top: document.getElementById(section).offsetTop - 80, behavior: "instant" }), id);
         await page.waitForTimeout(700);
         await page.screenshot({ path: `${output}/${name}-home-${id}.png` });
@@ -385,7 +385,20 @@ async function assertHomeSections(page, lang) {
   assert.equal(await page.getByText(heading).count(), 0, `no featured projects heading (${lang})`);
   assert.equal(await page.locator(".featured, .featured-card").count(), 0, `no featured project cards (${lang})`);
   const order = await page.evaluate(() => [...document.querySelectorAll("#main-content > section")].map((section) => section.id));
-  assert.deepEqual(order, ["top", "experience", "projects", "contact"], `home sections (${lang})`);
+  assert.deepEqual(order, ["top", "experience", "projects", "booking", "contact"], `home sections (${lang})`);
+  // Booking: the hero CTA jumps to #booking and the Cal.com link is always there as a fallback.
+  const heroBooking = page.locator('#top a[data-hero-booking][href="#booking"]');
+  assert.equal(await heroBooking.count(), 1, `hero booking CTA (${lang})`);
+  const heroBookingLabel = (await heroBooking.textContent()).replace(/\s+/g, " ").toLowerCase();
+  assert.equal(
+    heroBookingLabel.includes(lang === "es" ? "agendar llamada" : "book a call"),
+    true,
+    `hero booking CTA label (${lang})`
+  );
+  assert.ok(
+    (await page.locator('#booking a[href="https://cal.com/franprzdev"]').count()) >= 1,
+    `booking keeps the direct Cal.com link (${lang})`
+  );
   const ld = JSON.parse(await page.locator('script[type="application/ld+json"]').first().textContent());
   const person = ld["@graph"].find((node) => node["@type"] === "Person");
   assert.equal(person.name, "Francisco Miguel Perez", "Person JSON-LD");
