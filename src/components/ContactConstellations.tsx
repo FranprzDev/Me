@@ -7,10 +7,13 @@ import { useI18n } from "@/lib/i18n";
 
 /**
  * Contactos como CONSTELACIONES clickeables. En vez de tarjetas de vidrio, cada
- * medio (Email · LinkedIn · WhatsApp · Cal.com) es su palabra escrita en estrellas (la
+ * medio (Email · LinkedIn · WhatsApp) es su palabra escrita en estrellas (la
  * misma "fuente de trazos" que dibuja CHARLEMOS), envuelta en un <a> real:
  * accesible, responsive y sin depender del canvas 3D (que está detrás con
  * pointer-events:none). Al pasar el mouse, la constelación se enciende.
+ *
+ * Cal.com lives only in #booking (inline scheduler + hero CTA); it is not
+ * repeated here.
  */
 
 const UNIT = 20; // px por unidad local de la fuente
@@ -105,14 +108,6 @@ export function ContactConstellations() {
       href: `https://wa.me/${CV.whatsapp}`,
       aria: lang === "es" ? "WhatsApp: mensaje directo" : "WhatsApp: direct message",
       label: lang === "es" ? "Mensaje directo" : "Direct message",
-      external: true,
-    },
-    {
-      word: "CAL",
-      color: "#c9a8ff",
-      href: CV.booking,
-      aria: lang === "es" ? "Cal.com: agendar llamada de 30 minutos" : "Cal.com: book a 30-minute call",
-      label: lang === "es" ? "Agendar llamada (30 min)" : "Book a call (30 min)",
       external: true,
     },
   ];

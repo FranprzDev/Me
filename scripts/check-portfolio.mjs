@@ -399,6 +399,20 @@ async function assertHomeSections(page, lang) {
     (await page.locator('#booking a[href="https://cal.com/franprzdev"]').count()) >= 1,
     `booking keeps the direct Cal.com link (${lang})`
   );
+  // Booking embeds a single 30-minute event: no duration switcher and no 15 min option.
+  const bookingMount = page.locator("#booking [data-booking-mount]");
+  assert.equal(await bookingMount.count(), 1, `booking has a single embed mount (${lang})`);
+  assert.equal(await bookingMount.getAttribute("data-cal-link"), "franprzdev/30min", `booking embeds franprzdev/30min (${lang})`);
+  assert.equal(await bookingMount.getAttribute("data-booking-lang"), lang, `booking embed tracks the site language (${lang})`);
+  // Playwright locators pierce open shadow roots (Cal's custom element), so count light-DOM buttons only.
+  assert.equal(await page.evaluate(() => document.querySelectorAll("#booking .booking-durations, #booking .booking-duration, #booking button").length), 0, `booking has no duration switcher (${lang})`);
+  assert.equal(await page.locator("#booking").getByText(/\b15 min\b/).count(), 0, `booking never offers 15 min (${lang})`);
+  assert.match((await page.locator("#booking .booking-chip").textContent()).trim(), /30 min/, `booking shows a 30 min chip (${lang})`);
+  if ((await page.locator("#booking iframe").count()) > 0) {
+    const src = await page.locator("#booking iframe").first().getAttribute("src");
+    assert.match(src, /^https:\/\/app\.cal\.com\/franprzdev\/30min\/embed\?/, `booking iframe loads the 30 min booker (${lang})`);
+    assert.equal(/[?&](timeZone|timezone)=/i.test(src), false, `booking iframe does not pin a timezone (${lang})`);
+  }
   const ld = JSON.parse(await page.locator('script[type="application/ld+json"]').first().textContent());
   const person = ld["@graph"].find((node) => node["@type"] === "Person");
   assert.equal(person.name, "Francisco Miguel Perez", "Person JSON-LD");
@@ -561,9 +575,11 @@ async function main() {
       assert.equal(await page.locator("[data-rocket-loader]").count(), 0, "Launch loader shows once per browser session");
       const heading = page.locator("#contact h2");
       assert.equal(await heading.count(), 1, "Contact always has a semantic heading");
-      const booking = page.locator('#contact .contact-constellations a[href="https://cal.com/franprzdev"]');
-      assert.equal(await booking.count(), 1, "Contact links the Cal.com booking page");
-      assert.equal(await booking.getAttribute("target"), "_blank", "Booking link opens in a new tab");
+      assert.equal(
+        await page.locator('#contact .contact-constellations a[href="https://cal.com/franprzdev"]').count(),
+        0,
+        "Contact no longer repeats the Cal.com link (it lives in #booking)"
+      );
       if (options.isMobile) assert.equal(await page.locator("#contact .contact-title-stars svg").evaluate((el) => el.getBoundingClientRect().width > 100), true, "Contact shows the star title on phones");
       else if (fallback) assert.equal(await heading.evaluate((el) => el.getBoundingClientRect().width > 100), true, "Contact has a visible DOM heading without the 3D title");
       const download = await page.locator("[data-hero-cv]").getAttribute("href");
