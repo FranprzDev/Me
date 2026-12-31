@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useI18n } from "@/lib/i18n";
-import { BOOKING, BOOKING_EVENTS, type BookingEventId } from "@/data/booking";
+import { BOOKING } from "@/data/booking";
 
 /**
  * Inline Cal.com scheduler on the home page (#booking, between Proyectos and
@@ -11,9 +11,15 @@ import { BOOKING, BOOKING_EVENTS, type BookingEventId } from "@/data/booking";
  * anything on first paint. The booking link is always visible as a fallback
  * for ad blockers, slow networks or JavaScript disabled.
  *
+ * There is a single event type: `franprzdev/30min` (no duration switcher).
+ * The visitor's timezone is never overridden, so Cal.com detects the browser
+ * timezone and shows its timezone selector inside the booker.
+ *
  * Cal.com restricts one inline embed per namespace, so every mount gets a
- * fresh namespace: switching 30/15 min unmounts the old iframe and starts a
- * new embed instance.
+ * fresh namespace: switching the site language unmounts the old iframe and
+ * starts a new embed instance. Cal.com's embed does not read a locale option
+ * yet (the booker follows the browser language); the site language is still
+ * forwarded as `locale` so the booker picks it up as soon as Cal.com honors it.
  */
 
 const CAL_ORIGIN = "https://app.cal.com";
@@ -82,6 +88,16 @@ function ClockIcon() {
   );
 }
 
+function GlobeIcon() {
+  return (
+    <svg className="booking-fact-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M3 12h18" />
+      <path d="M12 3c2.6 2.7 4 5.7 4 9s-1.4 6.3-4 9c-2.6-2.7-4-5.7-4-9s1.4-6.3 4-9Z" />
+    </svg>
+  );
+}
+
 function VideoIcon() {
   return (
     <svg className="booking-fact-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -100,8 +116,7 @@ function CheckIcon() {
 }
 
 export function Booking() {
-  const { tl } = useI18n();
-  const [eventId, setEventId] = useState<BookingEventId>(BOOKING.defaultEvent);
+  const { lang, tl } = useI18n();
   const [inView, setInView] = useState(false);
   const [status, setStatus] = useState<EmbedStatus>("idle");
   const sectionRef = useRef<HTMLElement>(null);
@@ -131,15 +146,15 @@ export function Booking() {
     const mount = mountRef.current;
     if (!mount) return;
 
-    const event = BOOKING_EVENTS.find((item) => item.id === eventId) ?? BOOKING_EVENTS[0];
+    setStatus("idle");
     generation.current += 1;
-    const namespace = `fp${event.id}${generation.current}`;
+    const namespace = `fp30min${lang}${generation.current}`;
     const cal = installCalStub();
     cal("init", namespace, { origin: CAL_ORIGIN });
     cal.ns[namespace]("inline", {
       elementOrSelector: mount,
-      calLink: event.calLink,
-      config: { layout: "month_view", theme: "dark" },
+      calLink: BOOKING.event.calLink,
+      config: { layout: "month_view", theme: "dark", locale: lang },
     });
     cal.ns[namespace]("ui", {
       theme: "dark",
@@ -189,9 +204,7 @@ export function Booking() {
       }
     }, 400);
     return () => window.clearInterval(timer);
-  }, [inView, eventId]);
-
-  const activeEvent = BOOKING_EVENTS.find((item) => item.id === eventId) ?? BOOKING_EVENTS[0];
+  }, [inView, lang]);
 
   return (
     <section id="booking" ref={sectionRef} className="section booking-section" aria-labelledby="booking-title">
@@ -211,32 +224,23 @@ export function Booking() {
               </p>
             </div>
 
-            <div
-              className="booking-durations"
-              role="group"
-              aria-label={tl({ es: "Duración de la llamada", en: "Call length" })}
+            <span
+              className="booking-chip"
+              aria-label={tl({ es: "Duración de la llamada: 30 minutos", en: "Call length: 30 minutes" })}
             >
-              {BOOKING_EVENTS.map((event) => (
-                <button
-                  key={event.id}
-                  type="button"
-                  className="booking-duration"
-                  aria-pressed={eventId === event.id}
-                  onClick={() => {
-                    setEventId(event.id);
-                    setStatus("idle");
-                  }}
-                >
-                  {event.minutes} min
-                </button>
-              ))}
-            </div>
+              <ClockIcon />
+              {BOOKING.event.minutes} min
+            </span>
           </div>
 
           <ul className="booking-facts">
             <li className="booking-fact">
               <ClockIcon />
               <span>{tl(BOOKING.availability)}</span>
+            </li>
+            <li className="booking-fact">
+              <GlobeIcon />
+              <span>{tl(BOOKING.timezone)}</span>
             </li>
             <li className="booking-fact">
               <VideoIcon />
@@ -250,11 +254,12 @@ export function Booking() {
 
           <div className="booking-embed" data-state={status}>
             <div
-              key={eventId}
+              key={lang}
               ref={mountRef}
               className="booking-embed-mount"
-              data-booking-mount={eventId}
-              data-cal-link={activeEvent.calLink}
+              data-booking-mount="30min"
+              data-booking-lang={lang}
+              data-cal-link={BOOKING.event.calLink}
             />
 
             {status !== "ready" ? (
