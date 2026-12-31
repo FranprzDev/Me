@@ -1,7 +1,7 @@
 /**
  * Booking (Cal.com) — single source for the inline scheduler on the home page.
  * One event type only: `30min` (30 min meeting, Cal Video), mirroring
- * https://cal.com/franprzdev: Mon–Fri 15:00–19:00 ART (GMT-3), confirmed
+ * https://cal.com/franprzdev: Mon–Fri 15:00–17:00 ART (GMT-3), confirmed
  * instantly. The embed never pins a timezone: Cal.com detects the visitor's
  * browser timezone and keeps its timezone selector visible.
  */
@@ -23,8 +23,8 @@ export const BOOKING = {
   url: CV.booking,
   event: BOOKING_EVENT,
   availability: {
-    es: "Lun–Vie · 15:00–19:00 ART (GMT-3)",
-    en: "Mon–Fri · 15:00–19:00 ART (GMT-3)",
+    es: "Lun–Vie · 15:00–17:00 ART (GMT-3)",
+    en: "Mon–Fri · 15:00–17:00 ART (GMT-3)",
   } satisfies Localized<string>,
   timezone: {
     es: "Horarios en tu zona horaria",
