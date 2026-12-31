@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Hero, Experience, Projects, Contact } from "@/components/Sections";
+import { Booking } from "@/components/Booking";
 import { StarAura } from "@/components/StarAura";
 import { SITE_OPEN_GRAPH, SITE_OG_IMAGE } from "@/lib/seo";
 import { homeStructuredData } from "@/lib/structuredData";
@@ -20,6 +21,7 @@ export default function Home() {
       <Hero />
       <Experience />
       <Projects />
+      <Booking />
       <Contact />
     </main>
   );

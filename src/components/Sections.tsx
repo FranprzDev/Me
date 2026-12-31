@@ -73,6 +73,20 @@ export function Hero() {
                 </span>
               </a>
             </Magnetic>
+            <Magnetic strength={0.3} className="hero-cta-booking">
+              <a href="#booking" className="hero-console-btn btn-theme-call" data-hero-booking="">
+                <span className="btn-badge">{tl({ es: "RESERVAR // CAL", en: "BOOK // CAL" })}</span>
+                <span className="btn-text-row">
+                  <span className="btn-icon" aria-hidden="true">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <rect x="3" y="4" width="18" height="18" rx="2" />
+                      <path d="M16 2v4M8 2v4M3 10h18" />
+                    </svg>
+                  </span>
+                  <span>{tl({ es: "Agendar llamada", en: "Book a call" })}</span>
+                </span>
+              </a>
+            </Magnetic>
           </div>
         </div>
 
